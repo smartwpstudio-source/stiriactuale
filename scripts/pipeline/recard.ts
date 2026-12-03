@@ -16,7 +16,7 @@ import { chooseCard, loadPlaces } from "../../src/lib/pipeline/places";
 import { slugify } from "../../src/lib/pipeline/video-article";
 import { requestRevalidate } from "../../src/lib/revalidate";
 import { photosMatch } from "../../src/lib/pipeline/photo-check";
-import { dropPhotoTag, hasBodyPhotos } from "../../src/lib/pipeline/media-tag";
+import { dropPhotoTag, hasBodyPhotos, mediaTag } from "../../src/lib/pipeline/media-tag";
 
 const { card_eticheta, card_tari, card_tema, stock_query, image_prompt } = SCHEMA.properties;
 
@@ -110,21 +110,24 @@ export const mentioned = (code: string, text: string) =>
   }
 
   // „--foto slug link”: postarea Telegram avea doar poze, iar articolul primise video
-  // din altă poveste și „(VIDEO)”: prima poză sus, celelalte la sfârșitul textului
+  // din altă poveste și „(VIDEO)”: prima poză sus, celelalte la sfârșitul textului.
+  // Poza de titlu pusă de editor (/manual-) rămâne (2026-11-24: Țînțăreni și-a pierdut-o)
   if (process.argv.includes("--foto")) {
     const [slug, link] = process.argv.slice(process.argv.indexOf("--foto") + 1);
-    const [r] = await db.select({ id: articles.id, title: articles.title, body: articles.bodyHtml }).from(articles).where(eq(articles.slug, slug));
+    const [r] = await db.select({ id: articles.id, title: articles.title, body: articles.bodyHtml, image: articles.imageUrl }).from(articles).where(eq(articles.slug, slug));
+    if (r && hasBodyPhotos(r.body)) throw new Error("articolul are deja poze în text");
     const html = await fetch(`${link.replace("/s/", "/")}?embed=1`).then((x) => x.text());
     const channel = html.match(/tgme_widget_message_owner_name"[^>]*><span[^>]*>([^<]*)/)?.[1] ?? "Telegram";
     const photos = await Promise.all(
       [...html.matchAll(/tgme_widget_message_photo_wrap[^>]+background-image:url\('([^']+)'\)/g)].map((m, i) => copyToBlob(m[1], `articole/${slug}-foto-${i + 1}.jpg`)),
     );
     if (!r || !photos.length) throw new Error("fără articol sau fără poze");
-    const title = r.title.replace("(VIDEO)", "(FOTO)");
+    const title = mediaTag(r.title.replace(/\s*[(]VIDEO[)]/i, ""), false, photos.length > 1);
+    const keep = !!r.image?.includes("/manual-");
     const extra = photos.slice(1).map((u) => `<figure><img src="${u}" alt="${title.replace(/"/g, "")}" loading="lazy"><figcaption>Foto: ${channel}</figcaption></figure>`).join("");
     await db
       .update(articles)
-      .set({ title, videoUrl: null, imageUrl: photos[0], imageResourceId: null, imageCredit: `Foto: ${channel}`, imageAltText: null, bodyHtml: r.body + extra, updatedAt: new Date() })
+      .set({ title, videoUrl: null, ...(!keep && { imageUrl: photos[0], imageResourceId: null, imageCredit: `Foto: ${channel}`, imageAltText: null }), bodyHtml: r.body + extra, updatedAt: new Date() })
       .where(eq(articles.id, r.id));
     console.log(`${slug}: ${title}, ${photos.length} poze`);
     console.log((await requestRevalidate({ since })) ? "site reîmprospătat" : "reîmprospătarea a eșuat");
@@ -172,9 +175,15 @@ export const mentioned = (code: string, text: string) =>
   // iar articolul primește o poză (imaginea era captura din video)
   if (process.argv.includes("--fara-video")) {
     const slugs = process.argv[process.argv.indexOf("--fara-video") + 1].split(",");
-    for (const r of await db.select({ id: articles.id, slug: articles.slug, title: articles.title, lead: articles.leadText, ru: articles.ru }).from(articles).where(inArray(articles.slug, slugs))) {
+    for (const r of await db.select({ id: articles.id, slug: articles.slug, title: articles.title, lead: articles.leadText, ru: articles.ru, image: articles.imageUrl }).from(articles).where(inArray(articles.slug, slugs))) {
       const title = r.title.replace(/\s*[(]VIDEO[)]\s*$/i, "");
       const ru = r.ru && { ...r.ru, title: r.ru.title.replace(/\s*[(]ВИДЕО[)]\s*$/i, "") };
+      // poza de titlu pusă de editor nu se atinge niciodată
+      if (r.image?.includes("/manual-")) {
+        await db.update(articles).set({ title, videoUrl: null, ...(ru && { ru }), updatedAt: new Date() }).where(eq(articles.id, r.id));
+        console.log(`${r.slug}: fără video, poza editorului rămâne`);
+        continue;
+      }
       const q = await structured<{ stock_query: string; image_prompt: string }>({
         model: HAIKU_MODEL,
         system: "Alegi căutarea de poză pentru o știre. Răspunzi doar cu câmpurile cerute.",
