@@ -148,12 +148,17 @@ function articlePhotos(body: string, html: string, base: string, paragraphs: str
 // Pozele unei postări Telegram (t.me/canal/123, cu sau fără /s/ și parametri)
 export async function telegramPhotos(link: string): Promise<string[]> {
   const embed = `${link.replace("/s/", "/").split("?")[0]}?embed=1`;
-  try {
-    const html = await fetch(embed, { signal: AbortSignal.timeout(15_000) }).then((r) => r.text());
-    return [...html.matchAll(/tgme_widget_message_photo_wrap[^>]+background-image:url\('([^']+)'\)/g)].map((m) => m[1]).slice(0, MAX_PHOTOS + 1);
-  } catch {
-    return [];
+  // de pe GitHub, t.me nu răspunde uneori (2026-12-03: două rulări la rând) — trei încercări
+  for (let i = 1; i <= 3; i++) {
+    try {
+      const html = await fetch(embed, { signal: AbortSignal.timeout(15_000) }).then((r) => r.text());
+      return [...html.matchAll(/tgme_widget_message_photo_wrap[^>]+background-image:url\('([^']+)'\)/g)].map((m) => m[1]).slice(0, MAX_PHOTOS + 1);
+    } catch (err) {
+      console.error(`Poze Telegram, încercarea ${i}/3 (${embed}): ${err instanceof Error ? err.message : err}`);
+      if (i < 3) await new Promise((r) => setTimeout(r, 10_000));
+    }
   }
+  return [];
 }
 
 export function extractArticle(html: string, url?: string) {
