@@ -32,7 +32,7 @@ import { autoPush } from "./auto-push";
 import { translatePendingRu } from "./ru-news";
 import { alertEditor, reportToEditor } from "@/lib/telegram";
 import type { Section } from "@/lib/content/types";
-import type { CandidateGroup, ScoredCandidate } from "./types";
+import type { CandidateGroup, ScoredCandidate, SourcePhoto } from "./types";
 
 // Prag minim + plafon per rulare, independente pe secțiuni. Regiunile și
 // diaspora au prag mai mic — prioritatea redacției.
@@ -614,20 +614,24 @@ async function sameEvent(old: { title: string; lead: string | null }, group: Can
 
 // Pozele din corpul surselor: întâi mărimea reală (miniaturile „alte știri” scapă
 // uneori filtrului din fulltext.ts), apoi verificarea că arată subiectul (photo-check.ts).
-async function sourceBodyPhotos(photos: { url: string; credit: string }[], slug: string, subject: string): Promise<BodyPhoto[]> {
+async function sourceBodyPhotos(photos: SourcePhoto[], slug: string, subject: string): Promise<BodyPhoto[]> {
   const got = (
     await Promise.all(
       photos.map(async (p) => {
         const res = await fetch(p.url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36" }, signal: AbortSignal.timeout(30_000) });
         if (!res.ok) return null;
         const data = new Uint8Array(await res.arrayBuffer());
-        if (((await sharp(data).metadata()).width ?? 0) < MIN_WIDTH) return null;
+        // latura mare, nu lățimea: pozele făcute cu telefonul în picioare au 449x800 pe Telegram
+        // și cădeau toate (editorul, 2026-12-03: accidentele de la Măgdăcești, 3 poze pierdute)
+        const { width = 0, height = 0 } = await sharp(data).metadata();
+        if (Math.max(width, height) < MIN_WIDTH || Math.min(width, height) < 250) return null;
         return { ...p, data, type: res.headers.get("content-type") ?? "image/jpeg" };
       }).map((x) => x.catch(() => null)),
     )
   ).filter((p) => p !== null);
-  const keep = await photosMatch(got.map((p) => p.data), subject);
-  const ok = got.filter((_, i) => keep[i]);
+  const check = got.filter((p) => !p.sure);
+  const keep = await photosMatch(check.map((p) => p.data), subject);
+  const ok = got.filter((p) => p.sure || keep[check.indexOf(p)]);
   return Promise.all(ok.map(async (p, i) => ({ url: await putMedia(`articole/${slug}-foto-${i + 1}.jpg`, p.data, p.type), credit: p.credit })));
 }
 

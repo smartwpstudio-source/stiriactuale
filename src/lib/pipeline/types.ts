@@ -52,6 +52,9 @@ export interface ScoredCandidate {
   guide?: { tool: string | null; checkId?: number }; // regula „știre cu ghid” (guide-rule.ts)
 }
 
+// sure: din postarea Telegram trimisă chiar de editor — sigur ale știrii, fără verificarea AI
+export type SourcePhoto = { url: string; credit: string; sure?: boolean };
+
 export interface GeneratedArticle {
   titlu: string;
   slug: string;
@@ -67,6 +70,6 @@ export interface GeneratedArticle {
   card_tema?: string; // culoarea și forma cardului (CARD_THEMES)
   card_institutie?: string; // sigla instituției-sursă (INSTITUTIONS)
   video_url?: string; // nu vine de la model: primul video găsit în surse
-  photos?: { url: string; credit: string }[]; // nici acestea: pozele din corpul surselor, pentru sfârșitul textului
+  photos?: SourcePhoto[]; // nici acestea: pozele din corpul surselor, pentru sfârșitul textului
   impact?: unknown; // brut de la model; validat în generate.ts -> Impact | undefined
 }
