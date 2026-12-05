@@ -303,7 +303,14 @@ export async function runPipeline(): Promise<PipelineRunSummary> {
     for (const c of [...toPublish]) {
       if (forced) break;
       const v = await checkRecent(c.group, recentWeek);
-      const id = v.duplicateOf ?? v.updateOf;
+      // doar dublura curată se contopește; „actualizare” la un link al editorului = articol nou, legat ca
+      // „Continuare” (2026-12-05: „cum se simte băiatul a doua zi” după accidentul de la Răuțel a fost
+      // contopit în articolul de ieri și apoi aruncat ca „fără informații noi”)
+      const linked = v.updateOf ?? v.continuesId;
+      const prev = linked === undefined ? undefined : recentWeek.find((r) => r.id === linked);
+      if (v.duplicateOf === undefined && prev && c.classification.continuesId === undefined)
+        Object.assign(c.classification, { updateOf: undefined, continuesId: prev.id, continuesTitle: prev.title });
+      const id = v.duplicateOf;
       if (id === undefined) continue;
       // verificat separat: Haiku a arătat odată spre alt articol din listă și apeductul de la
       // Gîrbova a rescris știrea despre e-mailurile false de la Fisc (2026-11-11)
