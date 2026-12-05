@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { ShareButtons } from "@/components/share-buttons";
 import { TelegramCta } from "@/components/telegram-cta";
+import { GooglePreferred } from "@/components/google-preferred";
 import { sanitizeBody } from "@/lib/content/sanitize";
 import { AdBody } from "@/components/ad-body";
 import { ADSENSE_IN_ARTICLE_SLOT } from "@/lib/adsense";
@@ -166,6 +167,7 @@ export default async function GuidePage({ params }: PageProps<"/ghiduri/[slug]">
       </aside>
       )}
 
+      <GooglePreferred className="mt-6" />
       <TelegramCta />
     </article>
     </WithSideAd>
