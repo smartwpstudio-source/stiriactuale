@@ -183,8 +183,9 @@ export async function loadCalculator(slug: string, lang: Lang = "ro") {
     body = <RcaCalculator lang={lang} />;
     sources = LOT4_SOURCES[slug];
   } else if (slug === "salariu-net" && p?.salariu) {
-    body = <SalaryCalculator p={p.salariu} lang={lang} />;
-    sources = p.salariu.surse;
+    const next = p.salariu_urmator;
+    body = <SalaryCalculator p={p.salariu} next={next && { an: next.an, p: { ...p.salariu, scutire_personala_anuala_lei: next.scutire_personala_anuala_lei } }} lang={lang} />;
+    sources = [...p.salariu.surse, ...(next?.surse ?? [])];
   } else if (slug === "concediu-medical" && p?.concediu_medical) {
     body = <SickPayCalculator p={p.concediu_medical} lang={lang} />;
     sources = p.concediu_medical.surse;

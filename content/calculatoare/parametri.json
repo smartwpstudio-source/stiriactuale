@@ -46,6 +46,16 @@
     ],
     "scutire_prag_venit_anual_lei": 360000
   },
+  "salariu_urmator": {
+    "an": 2027,
+    "scutire_personala_anuala_lei": 40020,
+    "surse": [
+      {
+        "name": "Legea nr. 247 din 22.10.2026 (Monitorul Oficial nr. 543-544 din 31.10.2026): scutirea personală 40.020 lei pe an din 1 ianuarie 2027 (art. 33 Codul fiscal)",
+        "url": "https://monitorul.gov.md/ro/monitor/3368"
+      }
+    ]
+  },
   "concediu_medical": {
     "trepte": [
       {
@@ -459,7 +469,7 @@
         "max": 1000,
         "cote": [
           9.56,
-          10.0,
+          10,
           10.23,
           11.25,
           12.38,

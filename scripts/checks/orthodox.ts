@@ -2,6 +2,8 @@
 // npx tsx scripts/checks/orthodox.ts
 import assert from "node:assert";
 import { churchDay, civilDays, fixedDate, orthodoxEaster, yearFasts } from "../../src/lib/orthodox";
+import { easterYear, fillDates } from "../../src/lib/content/guide-dates";
+import type { Guide } from "../../src/lib/content/guides";
 
 const iso = (d: Date | null) => d?.toISOString().slice(0, 10);
 // Paștele ortodox, date publicate
@@ -25,3 +27,15 @@ assert.equal(iso(civ.find((d) => d.name.startsWith("Ziua Națională a Vinului")
 assert.equal(iso(civ.find((d) => d.name === "Ziua Mamei")!.date), "2026-05-03");
 assert.equal(iso(civilDays(2027).find((d) => d.name === "Ziua Mamei")!.date), "2027-05-02");
 console.log("orthodox: OK");
+
+// datele mobile din ghiduri (src/lib/content/guide-dates.ts): anul Paștelui următor, schimbat după Blajini
+{
+  const g = { slug: "x", title: "Paștele {{an}}", description: "", category: "sarbatori", updated: "", sources: [], bodyHtml: "{{postul-mare}} – {{postul-mare-sfarsit}}, {{florii}}, {{paste}}, {{blajini}}, {{necunoscut}}" } as Guide;
+  const dec = fillDates({ ...g }, "ro", new Date("2026-12-05T00:00:00Z"));
+  assert.equal(dec.title, "Paștele 2027");
+  assert.equal(dec.bodyHtml, "15 martie 2027 – 1 mai 2027, 25 aprilie 2027, 2 mai 2027, 10 mai 2027, {{necunoscut}}");
+  assert.equal(fillDates({ ...g }, "ru", new Date("2026-12-05T00:00:00Z")).bodyHtml.split(",")[2].trim(), "2 мая 2027");
+  assert.equal(easterYear(new Date("2027-05-10T12:00:00Z")), 2027, "în ziua Blajinilor încă 2027");
+  assert.equal(easterYear(new Date("2027-05-12T00:00:00Z")), 2028, "după Blajini: anul următor");
+  console.log("datele din ghiduri: OK");
+}

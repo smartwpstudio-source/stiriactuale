@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Guide } from "./guides";
 import { CALCULATORS } from "@/lib/calculators";
+import { fillDates } from "./guide-dates";
 
 // Ghidurile în rusă (content/ghiduri-ru/<slug>.json): aceeași structură ca
 // ghidurile românești, același slug — legătura dintre limbi (hreflang) e slug-ul.
@@ -28,14 +29,14 @@ export async function getGuidesRu(): Promise<GuideRu[]> {
 async function loadGuidesRu(): Promise<GuideRu[]> {
   const files = (await readdir(DIR).catch(() => [])).filter((f) => f.endsWith(".json"));
   const guides: GuideRu[] = [];
-  for (const f of files) guides.push(JSON.parse(await readFile(path.join(DIR, f), "utf8")) as GuideRu);
+  for (const f of files) guides.push(fillDates(JSON.parse(await readFile(path.join(DIR, f), "utf8")) as GuideRu, "ru"));
   return guides;
 }
 
 export async function getGuideRu(slug: string): Promise<GuideRu | undefined> {
   if (!/^[a-z0-9-]+$/.test(slug)) return undefined;
   try {
-    return JSON.parse(await readFile(path.join(DIR, `${slug}.json`), "utf8")) as GuideRu;
+    return fillDates(JSON.parse(await readFile(path.join(DIR, `${slug}.json`), "utf8")) as GuideRu, "ru");
   } catch {
     return undefined;
   }

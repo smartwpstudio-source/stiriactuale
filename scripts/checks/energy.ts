@@ -8,9 +8,9 @@ import { matchCalculator } from "../../src/lib/content/related-calculator";
 // gaz: 50 m³ × 24,202 = 1 210,10 lei; TVA 8% = 96,81; total 1 306,91
 assert.deepEqual(gasBill(50), { m3: 50, net: 1210.1, vat: 96.81, total: 1306.91 });
 
-// curent: 100 kWh × 3,56 (Premier) = 356; FEE Nord zi/noapte: 100 × 4,11 + 50 × 3,43 = 582,50
-assert.equal(powerBill("premier", 100, null).total, 356);
-assert.deepEqual(powerBill("fee-nord", 100, 50), { kwh: 150, total: 582.5 });
+// curent (ANRE 27.11.2026): 100 kWh × 4,58 (Premier) = 458; FEE Nord zi/noapte: 100 × 5,15 + 50 × 4,47 = 738,50
+assert.equal(powerBill("premier", 100, null).total, 458);
+assert.deepEqual(powerBill("fee-nord", 100, 50), { kwh: 150, total: 738.5 });
 // boiler 2000 W × 3 h × 30 zile = 180 kWh × 3,56 = 640,80
 assert.deepEqual(applianceUse(2000, 3, 30, 3.56), { kwh: 180, lei: 640.8 });
 
@@ -22,7 +22,7 @@ assert.equal(o("gaz").qty, 860.22); // 7200 / (9,3 × 0,9)
 assert.equal(o("gaz").lei, 22484.43); // 860,215 × 24,202 = 20 818,92 + TVA 1 665,51
 assert.equal(o("termoficare").qty, 6.19); // 7200 / 1163
 assert.equal(o("termoficare").lei, 20287.53); // 6,19089 × 3277
-assert.equal(o("curent").lei, 25632); // 7200 × 3,56
+assert.equal(o("curent").lei, 32976); // 7200 × 4,58
 assert.equal(o("lemne").lei, 6923.08); // 7200 / (1600 × 0,65) = 6,923 m³ × 1000
 assert.equal(o("peleti").lei, null); // fără preț introdus
 assert.equal(heatingCost({ area: 60, needKwhM2: 120, months: 3, heat: "cet-nord", power: "fee-nord", woodLeiM3: 0, pelletLeiT: 0 }).need, 3600);
