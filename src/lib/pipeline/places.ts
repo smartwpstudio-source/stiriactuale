@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { HAIKU_MODEL, OPUS_MODEL, structured } from "./llm";
-import { and, desc, ilike, isNotNull } from "drizzle-orm";
+import { and, asc, eq, ilike, isNotNull, isNull, like, notLike, or } from "drizzle-orm";
 import { getDb } from "./db/client";
 import { articles } from "./db/schema";
 
@@ -37,7 +37,7 @@ export function loadPlaces(): Place[] {
 // se refolosesc la alte știri pe același subiect, ÎNAINTE de stoc / AI.
 // Pozele pe aceeași temă (aceeași descriere a editorului, sau foarte apropiată)
 // formează un singur loc cu mai multe poze, ca pickRotated să le rotească.
-// ponytail: ultimele 300; o arhivă separată pe teme dacă devin sute.
+// ponytail: max 1000 de poze distincte, toate în promptul lui Haiku; o arhivă separată pe teme dacă devin mii.
 // Cardul-simbol după temă, când nu rămâne nicio poză: fără imagine rămăseseră moldoveanul
 // condamnat la Moscova și minorii pe ATV (2026-11-03). Varianta nefolosită recent. Fără temă
 // potrivită, null: un card luat „la nimereală” e fals (actele de identitate la judocana
@@ -148,14 +148,24 @@ export function groupSymbolPhotos(rows: SymbolRow[]): Place[] {
   }));
 }
 
+// Doar pozele editorului: cardurile din public/simbol/ au și ele „Imagine simbol” și umpleau
+// cele 300 de rânduri, iar pozele editorului ieșeau din arhivă după câteva zile (2026-12-05).
+// + pozele de titlu încărcate fără sursă la adăugarea linkului (articole/manual-…, „foto ilustrativă”
+// până la 12-05). O poză = un rând: articolul ei cel mai vechi (titlul editorului descrie poza).
 export async function loadSymbolPhotos(): Promise<Place[]> {
   const rows = await getDb()
-    .select({ id: articles.id, title: articles.title, alt: articles.imageAltText, url: articles.imageUrl })
+    .selectDistinctOn([articles.imageUrl], { id: articles.id, title: articles.title, alt: articles.imageAltText, url: articles.imageUrl })
     .from(articles)
-    .where(and(ilike(articles.imageCredit, "%simbol%"), isNotNull(articles.imageUrl)))
-    .orderBy(desc(articles.publishedAt))
-    .limit(300);
-  return groupSymbolPhotos(rows);
+    .where(
+      and(
+        isNotNull(articles.imageUrl),
+        notLike(articles.imageUrl, "%/simbol/%"),
+        or(ilike(articles.imageCredit, "%simbol%"), and(like(articles.imageUrl, "%/articole/manual-%"), or(isNull(articles.imageCredit), eq(articles.imageCredit, "")))),
+      ),
+    )
+    .orderBy(articles.imageUrl, asc(articles.publishedAt))
+    .limit(1000);
+  return groupSymbolPhotos(rows.sort((a, b) => b.id - a.id));
 }
 
 // Rotație: `recent` = pozele ultimelor articole, cele mai noi primele. Se
@@ -189,14 +199,17 @@ export async function matchPlacePhoto(
     const { match } = await structured<{ match: number }>({
       model: HAIKU_MODEL,
       system:
-        "Alegi poza pentru o știre dintr-o arhivă de LOCURI și INSTITUȚII reale (Aeroportul Chișinău, Parlamentul, vama Leușeni, spitalul din Fălești) și de poze-simbol pe teme. Alegi o intrare doar dacă subiectul principal al știrii ESTE acel loc, acea instituție sau acea temă (zborurile de pe aeroport, o decizie a Parlamentului, cozile la vamă); locul unde s-a întâmplat un accident sau un incendiu NU e subiectul. În caz de dubiu: -1.",
+        "Alegi poza pentru o știre dintr-o arhivă de LOCURI și INSTITUȚII reale (Aeroportul Chișinău, Parlamentul, vama Leușeni, spitalul din Fălești) și de poze-simbol pe teme. Alegi o intrare doar dacă subiectul principal al știrii ESTE acel loc, acea instituție sau acea temă (zborurile de pe aeroport, o decizie a Parlamentului, cozile la vamă); locul unde s-a întâmplat un accident sau un incendiu NU e subiectul. O poză-simbol (TEMĂ) o alegi când știrea e pe aceeași temă ca știrea pentru care editorul a pus-o (același fel de faptă sau subiect: accident rutier, percheziție, recoltă, prețuri), chiar dacă locul și oamenii diferă; ea are prioritate față de orice altă imagine. În caz de dubiu: -1.",
       prompt: `Știrea: ${subject}\n\nLocuri:\n${places.map((p, i) => `${i}. ${p.name} (${p.keywords})`).join("\n")}`,
       schema: { type: "object", properties: { match: { type: "integer" } }, required: ["match"] },
-      maxBudgetUsd: 0.05,
+      // 0,05 $ e la limită cu ~230 de locuri + sute de poze-simbol în prompt (2026-12-05)
+      maxBudgetUsd: 0.2,
     });
     const p = pickRotated(places[match]?.photos ?? [], recent);
+    if (places[match]) console.log(`Loc/simbol: „${subject.slice(0, 70)}” -> ${places[match].name.slice(0, 60)}${p ? "" : " (folosită recent)"}`);
     return p && { url: p.url, credit: p.credit, alt: p.alt };
-  } catch {
+  } catch (err) {
+    console.error(`Loc/simbol: alegerea a eșuat — ${err instanceof Error ? err.message.slice(0, 200) : err}`);
     return null;
   }
 }

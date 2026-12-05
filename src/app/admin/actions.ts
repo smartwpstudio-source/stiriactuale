@@ -285,12 +285,14 @@ export async function addLink(formData: FormData) {
     photo instanceof File && photo.size > 0 && photo.type.startsWith("image/")
       ? await putMedia(`articole/manual-${Date.now()}.jpg`, photo, photo.type)
       : null;
-  const imageCredit = String(formData.get("credit") ?? "").trim().slice(0, 80) || null;
+  // poza de titlu fără sursă = imagine simbol, refolosită la știri pe aceeași temă (editorul, 2026-12-05)
+  const credit = String(formData.get("credit") ?? "").trim().slice(0, 80) || null;
+  const imageCredit = credit ?? (imageUrl ? "Imagine simbol" : null);
   const imageAlt = String(formData.get("photo_alt") ?? "").trim().slice(0, 200) || null;
   // pozele pentru text: la sfârșitul articolului, cu aceeași semnătură „Foto”
   const files = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0 && f.type.startsWith("image/"));
   const bodyPhotos = await Promise.all(
-    files.slice(0, 6).map((f, i) => putMedia(`articole/manual-${Date.now()}-text-${i + 1}.jpg`, f, f.type).then((url) => ({ url, credit: imageCredit }))),
+    files.slice(0, 6).map((f, i) => putMedia(`articole/manual-${Date.now()}-text-${i + 1}.jpg`, f, f.type).then((url) => ({ url, credit }))),
   );
   const attached = { postUrl, ...(imageUrl && { imageUrl, imageCredit, imageAlt }), ...(bodyPhotos.length && { bodyPhotos }) };
 
