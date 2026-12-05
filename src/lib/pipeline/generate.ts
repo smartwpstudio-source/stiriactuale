@@ -276,10 +276,14 @@ export async function generateArticle(
   // uneltele site-ului pe care blocul de impact le poate recomanda
   const tools = await toolCandidates(`${group.representativeTitle} ${items.map((i) => i.summary).join(" ")}`);
   const toolList = tools.map((t) => `${t.id} — ${t.title}`).join("\n");
+  // 2026-12-05: fără data de azi în prompt, AI-ul a scris „vineri dimineață, 5 decembrie” într-o sâmbătă
+  // (iazul din Orhei) — ziua săptămânii o ghicea. Acum o primește și o verifică după sursă.
+  const now = new Date().toLocaleString("ro-RO", { timeZone: "Europe/Chisinau", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const dateRule = `ACUM (ora Chișinăului): ${now}. Ziua săptămânii o scrii doar dacă se potrivește cu data din calendar (azi / ieri / data din sursă); dacă nu ești sigur, scrii doar data, fără zi a săptămânii.\n\n`;
   const article = await structured<GeneratedArticle>({
     model: OPUS_MODEL,
     system: `${mode === "full" ? SYSTEM_PROMPT : `${SYSTEM_PROMPT}\n\n${MODE_RULES[mode]}`}${items.some((i) => i.sourceUrl.includes(COURT_HOST)) ? `\n\n${COURT_RULES}` : ""}`,
-    prompt: `${titleRule(classification)}${continuationRule(classification)}\n\nSecțiune: ${classification.section}. Subiecte: ${classification.topics.join(", ") || "—"}.\n\nUNELTE DISPONIBILE pe site (id — titlu):\n${toolList}\n\nRelatări despre același eveniment (text integral):\n\n${digest}`,
+    prompt: `${dateRule}${titleRule(classification)}${continuationRule(classification)}\n\nSecțiune: ${classification.section}. Subiecte: ${classification.topics.join(", ") || "—"}.\n\nUNELTE DISPONIBILE pe site (id — titlu):\n${toolList}\n\nRelatări despre același eveniment (text integral):\n\n${digest}`,
     schema: schemaFor(mode),
     maxBudgetUsd: 0.5,
   });
