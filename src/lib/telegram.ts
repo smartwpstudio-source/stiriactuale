@@ -75,7 +75,21 @@ export async function reportToEditor(text: string) {
   if (chatId) await call("sendMessage", { chat_id: chatId, text: text.slice(0, 4000) });
 }
 
-export const channelMembers = () => call<number>("getChatMemberCount", { chat_id: process.env.TELEGRAM_CHANNEL_ID });
+// Sondajul săptămânii în canal (pipeline/weekly-poll.ts); în canale sondajele sunt anonime.
+export async function postPollToChannel(question: string, options: string[]): Promise<number | null> {
+  const chatId = process.env.TELEGRAM_CHANNEL_ID;
+  if (!chatId) return null;
+  const msg = await call<{ message_id: number }>("sendPoll", {
+    chat_id: chatId,
+    question: question.slice(0, 300),
+    options: options.map((text) => ({ text: text.slice(0, 100) })),
+    is_anonymous: true,
+    disable_notification: true,
+  });
+  return msg?.message_id ?? null;
+}
+
+export const channelMembers = () =>call<number>("getChatMemberCount", { chat_id: process.env.TELEGRAM_CHANNEL_ID });
 
 // Returnează message_id — se salvează ca retragerea să poată șterge postarea.
 // Cu poză (2026-10-20): informația se vede direct în Telegram, nu doar un link;

@@ -31,6 +31,8 @@ import { HAIKU_MODEL, OPUS_MODEL, spentUsd, structured } from "./llm";
 import { autoPush } from "./auto-push";
 import { translatePendingRu } from "./ru-news";
 import { alertEditor, reportToEditor } from "@/lib/telegram";
+import { sendGuideReminders } from "./guide-reminders";
+import { weeklyPoll } from "./weekly-poll";
 import type { Section } from "@/lib/content/types";
 import type { CandidateGroup, ScoredCandidate, SourcePhoto } from "./types";
 
@@ -154,6 +156,16 @@ export async function runPipeline(): Promise<PipelineRunSummary> {
     const h = chisinauHour();
     const light = Date.now() < Date.parse("2026-12-05T00:00:00Z") && (h - morningHour()) % 4 === 2 && h !== lastRunHour();
     const autoOn = (await pipelineEnabled()) && !light;
+    // ghidurile de sezon de dat din nou pe Facebook: o dată pe zi, dimineața, și cu pipeline-ul oprit
+    if (h >= morningHour())
+      await sendGuideReminders()
+        .then((n) => n && console.log(`Amintiri ghiduri de sezon: ${n}`))
+        .catch((err) => console.error(`Amintiri ghiduri: ${err instanceof Error ? err.message : err}`));
+    // sondajul săptămânii în canalul Telegram (miercurea, după-amiaza)
+    if (autoOn && h >= 12)
+      await weeklyPoll()
+        .then((ok) => ok && console.log("Sondajul săptămânii: trimis"))
+        .catch((err) => console.error(`Sondaj: ${err instanceof Error ? err.message : err}`));
     // Rezervă pentru colectarea orară: dacă cron-ul Vercel a căzut, nu
     // lucrăm pe date vechi.
     if (autoOn) {

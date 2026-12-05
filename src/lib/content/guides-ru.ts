@@ -1,6 +1,7 @@
 import { listContent, readAllContent, readContent } from "./store";
 import type { Guide } from "./guides";
 import { CALCULATORS } from "@/lib/calculators";
+import { fillDates } from "./guide-dates";
 
 // Ghidurile în rusă (content/ghiduri-ru/<slug>.json): aceeași structură ca
 // ghidurile românești, același slug — legătura dintre limbi (hreflang) e slug-ul.
@@ -22,13 +23,14 @@ export async function getGuidesRu(): Promise<GuideRu[]> {
   return (await getAllGuidesRu()).filter((g) => !g.partner);
 }
 
-function loadGuidesRu(): Promise<GuideRu[]> {
-  return readAllContent<GuideRu>("ghiduri-ru");
+async function loadGuidesRu(): Promise<GuideRu[]> {
+  return (await readAllContent<GuideRu>("ghiduri-ru")).map((g) => fillDates(g, "ru"));
 }
 
 // un singur fișier (nu toată lista): pagina unui ghid RU se generează la prima vizită
-export function getGuideRu(slug: string): Promise<GuideRu | undefined> {
-  return readContent<GuideRu>("ghiduri-ru", slug);
+export async function getGuideRu(slug: string): Promise<GuideRu | undefined> {
+  const g = await readContent<GuideRu>("ghiduri-ru", slug);
+  return g && fillDates(g, "ru");
 }
 
 export async function ruSlugs(): Promise<Set<string>> {

@@ -1,4 +1,5 @@
 import { readAllContent } from "./store";
+import { fillDates } from "./guide-dates";
 
 // Ghiduri evergreen (diaspora, acte, ajutoare, sănătate...) — fișiere JSON în
 // content/ghiduri/, scrise de sesiuni Claude Code în cloud și aprobate de
@@ -86,7 +87,7 @@ export async function getGuides(): Promise<Guide[]> {
 }
 
 async function loadGuides(): Promise<Guide[]> {
-  const guides = await readAllContent<Guide>("ghiduri");
+  const guides = (await readAllContent<Guide>("ghiduri")).map((g) => fillDates(g, "ro"));
   return guides.sort((a, b) => a.title.localeCompare(b.title, "ro"));
 }
 

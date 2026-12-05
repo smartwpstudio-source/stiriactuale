@@ -17,15 +17,21 @@ const TOOL_LINE = { calc: "🧮 Calculează", ghid: "📘 Ghid", model: "📝 Mo
 // (Util, analize) și cel mult 2 știri automate la 2 ore (o rulare a pipeline-ului;
 // acolo se publică în ordinea scorului, deci intră cele mai importante); fără
 // știrile „pe scurt” și cele internaționale. Restul ajung în rezumatele zilei.
-const CHANNEL_PER_RUN = 2;
+// 2026-12-05: tot ~10-12 postări pe zi, câte 3 în același minut, 10-40 de vizualizări la 870 de abonați
+// (3-4%), canalul scădea -> 1 știre automată la o rulare și un singur Util pe zi (primul publicat);
+// noul tab „Pentru tine” din Telegram recomandă canalele citite, nu pe cele multe.
+const CHANNEL_PER_RUN = 1;
+const UTIL_PER_DAY = 1;
 async function goesToChannel(a: typeof articles.$inferSelect, how: "manual" | "auto"): Promise<boolean> {
-  if (how === "manual" || a.pushWorthy || a.kind === "util" || a.kind === "analiza") return true;
+  if (how === "manual" || a.pushWorthy || a.kind === "analiza") return true;
   if (a.kind === "pe-scurt" || a.section === "international") return false;
-  const recent = await getDb()
-    .select({ id: articles.id })
-    .from(articles)
-    .where(and(isNotNull(articles.telegramMessageId), gte(articles.publishedAt, new Date(Date.now() - 110 * 60_000))));
-  return recent.length < CHANNEL_PER_RUN;
+  const posted = (ms: number, kind?: string) =>
+    getDb()
+      .select({ id: articles.id })
+      .from(articles)
+      .where(and(isNotNull(articles.telegramMessageId), gte(articles.publishedAt, new Date(Date.now() - ms)), kind ? eq(articles.kind, kind) : undefined));
+  if (a.kind === "util") return (await posted(20 * 3600_000, "util")).length < UTIL_PER_DAY;
+  return (await posted(110 * 60_000)).length < CHANNEL_PER_RUN;
 }
 
 // Tot ce se întâmplă când un articol devine public — același lucru indiferent

@@ -23,6 +23,8 @@ export interface CalcParams {
     nota?: string;
     surse: Source[];
   };
+  // de la 1 ianuarie anului următor, doar ce se schimbă (calculatorul arată ambii ani până la deploy-ul din ianuarie)
+  salariu_urmator?: { an: number; scutire_personala_anuala_lei: number; surse: Source[] };
   concediu_medical?: {
     trepte: { stagiu_min_ani: number; procent: number }[];
     baza?: string;
@@ -330,12 +332,13 @@ export function eventPortions(adults: number, children: number, reserve: number)
 // curentul și căldura pentru locuințe sunt scutite de TVA (art. 104 lit. b), deci
 // factura = prețul ANRE. La o nouă hotărâre ANRE se schimbă doar valorile de aici.
 export const ENERGY = {
-  verificat: "2026-10-15",
+  verificat: "2026-12-05",
   gaz: { lei_m3: 24.202, tva_pct: 8, de_la: "2026-10-01" }, // ANRE nr. 578/2026: 24 202 lei/1000 m³, joasă presiune
-  // ANRE nr. 222 și 224 din 31.03.2026 (MO 02.04.2026), serviciul universal, joasă tensiune
+  // ANRE nr. 738 (Premier) și 737 (FEE Nord) din 25.11.2026 (MO nr. 606-609 din 27.11.2026),
+  // serviciul universal, joasă tensiune (anre.md, citită la 05.12.2026)
   curent: {
-    premier: { lei_kwh: 3.56, zi: 3.75, noapte: 2.94 },
-    "fee-nord": { lei_kwh: 3.95, zi: 4.11, noapte: 3.43 },
+    premier: { lei_kwh: 4.58, zi: 4.77, noapte: 3.96 },
+    "fee-nord": { lei_kwh: 4.99, zi: 5.15, noapte: 4.47 },
   },
   // ANRE nr. 579–585 din 28.09.2026, în vigoare din 01.10.2026
   caldura: [
@@ -362,14 +365,14 @@ export const ENERGY_SOURCES: Record<"gaz" | "curent" | "caldura", Source[]> = {
     CODUL_FISCAL,
   ],
   curent: [
-    { name: "Hotărârile ANRE nr. 222 și 224 din 31.03.2026 (Monitorul Oficial nr. 146-147 din 02.04.2026)", url: "https://monitorul.gov.md/ro/monitor/3253" },
+    { name: "Hotărârile ANRE nr. 737 și 738 din 25.11.2026 (Monitorul Oficial nr. 606-609 din 27.11.2026)", url: "https://monitorul.gov.md/ro/monitor/3389" },
     { name: "ANRE — tarife în vigoare: energie electrică", url: "https://anre.md/energie-electrica-3-290" },
     CODUL_FISCAL,
   ],
   caldura: [
     { name: "Hotărârile ANRE nr. 578–585 din 28.09.2026 (Monitorul Oficial nr. 486-489 din 29.09.2026)", url: MO_SEP },
     { name: "ANRE — tarife în vigoare: energie termică", url: "https://anre.md/energie-termica-3-247" },
-    { name: "Hotărârile ANRE nr. 222 și 224 din 31.03.2026 — energie electrică", url: "https://monitorul.gov.md/ro/monitor/3253" },
+    { name: "Hotărârile ANRE nr. 737 și 738 din 25.11.2026 — energie electrică", url: "https://monitorul.gov.md/ro/monitor/3389" },
     CODUL_FISCAL,
   ],
 };

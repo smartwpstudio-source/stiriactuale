@@ -74,6 +74,9 @@ const RO = {
     cnas: (pct: number) => `Contribuții sociale CNAS (${pct}%)`,
     tax: (pct: number) => `Impozit pe venit (${pct}%)`,
     net: "Salariul net („în mână”)",
+    now: "Acum",
+    fromJan: (an: number) => `Din 1 ianuarie ${an}`,
+    nextNote: (sum: string) => `Cu scutirea personală nouă de ${sum} pe an (Legea nr. 247/2026). Celelalte reguli le-am lăsat ca acum; salariul minim pe 2027 nu e aprobat încă.`,
   },
   sick: {
     avg: (m: number) => `Venitul mediu lunar asigurat (ultimele ${m} luni)`,
@@ -860,6 +863,9 @@ const RU: Dict = {
     cnas: (pct) => `Социальные взносы CNAS (${pct}%)`,
     tax: (pct) => `Подоходный налог (${pct}%)`,
     net: "Зарплата на руки (нетто)",
+    now: "Сейчас",
+    fromJan: (an) => `С 1 января ${an}`,
+    nextNote: (sum) => `С новым личным освобождением ${sum} в год (Закон № 247/2026). Остальные правила оставлены как сейчас; минимальная зарплата на 2027 год ещё не утверждена.`,
   },
   sick: {
     avg: (m) => `Среднемесячный застрахованный доход (за последние ${m} ${ru(m, "месяц", "месяца", "месяцев")})`,

@@ -4,48 +4,151 @@
     "type": "eveniment",
     "topic": "Black Friday se apropie: salvează prețurile de acum ca să recunoști reducerile false",
     "angle": "Black Friday 2026 e pe 27 noiembrie, magazinele încep mai devreme. Legea 231/2010, art. 21¹³: reducerea se calculează de la cel mai mic preț din ultimele 30 de zile. Ce faci acum: lista de produse, capturi de ecran cu prețul, compararea între magazine. Semnele unei reduceri umflate. Unde reclami: Telefonul Consumatorului 022 51 51 51, petiție pe consumator.gov.md.",
-    "tools": ["ghid:black-friday-in-moldova-cum-cumperi-ieftin-fara-sa-te-pacalesti", "ghid:cum-compari-preturile-la-alimente-si-promotiile"]
+    "tools": [
+      "ghid:black-friday-in-moldova-cum-cumperi-ieftin-fara-sa-te-pacalesti",
+      "ghid:cum-compari-preturile-la-alimente-si-promotiile"
+    ]
   },
   {
     "day": "2026-11-17",
     "type": "eveniment",
     "topic": "SMS „de la curier” înainte de Black Friday: cum arată escrocheria cu plata livrării",
     "angle": "Mesaje false pe SMS, Viber, Telegram: „coletul nu a putut fi livrat, plătește câțiva lei”. Cum arată pagina falsă și ce date cere (card, CVV, cod SMS). Poșta Moldovei nu cere date bancare prin mesaje, verifici la 1310; Poliția a semnalat 86 de cazuri în 10 luni din 2024. Urmărești coletul doar pe site-ul curierului. Ce faci dacă ai dat datele: blochezi cardul, anunți banca, plângere la Poliție.",
-    "tools": ["ghid:black-friday-escrocherii-magazine-false-si-mesaje-de-la-curier", "ghid:vanzari-online-999-marketplace-cum-nu-te-pacalesti"]
+    "tools": [
+      "ghid:black-friday-escrocherii-magazine-false-si-mesaje-de-la-curier",
+      "ghid:vanzari-online-999-marketplace-cum-nu-te-pacalesti"
+    ]
   },
   {
     "day": "2026-11-18",
     "type": "eveniment",
     "topic": "Rate „0%” de Black Friday: cum calculezi cât plătești de fapt",
     "angle": "„0% dobândă” nu înseamnă 0 lei în plus: comisioane, asigurare atașată, DAE. Exemplu concret cu un produs de 10.000 de lei: suma ratelor față de plata integrală. Ce ceri în scris înainte să semnezi. Când rata e o economie și când nu (facturile de iarnă). Calculatorul ratei de credit.",
-    "tools": ["ghid:creditul-de-consum-ce-verifici-inainte-sa-semnezi", "ghid:cum-compari-doua-credite-dae-cost-total", "calc:rata-credit"]
+    "tools": [
+      "ghid:creditul-de-consum-ce-verifici-inainte-sa-semnezi",
+      "ghid:cum-compari-doua-credite-dae-cost-total",
+      "calc:rata-credit"
+    ]
   },
   {
     "day": "2026-11-19",
     "type": "eveniment",
     "topic": "Magazine false și reclame cu prețuri incredibile: semnele că un site de reduceri e o capcană",
     "angle": "Site-uri care copiază magazinele cunoscute: adresa diferită, prețuri la jumătate, lipsa datelor firmei (Legea 105/2003, art. 28 cere adresa și contactele pentru retur), plata doar prin transfer, cronometre. Reclamele de pe Facebook și concursurile false cu vouchere. Cum verifici: scrii singur adresa, suni la magazin. Unde raportezi site-ul fals.",
-    "tools": ["ghid:black-friday-escrocherii-magazine-false-si-mesaje-de-la-curier", "ghid:escrocheriile-in-moldova-cum-le-recunosti-si-ce-faci"]
+    "tools": [
+      "ghid:black-friday-escrocherii-magazine-false-si-mesaje-de-la-curier",
+      "ghid:escrocheriile-in-moldova-cum-le-recunosti-si-ce-faci"
+    ]
   },
   {
     "day": "2026-11-20",
     "type": "eveniment",
     "topic": "Cumperi la reducere și te răzgândești: returul în 14 zile, garanția și ce nu se returnează",
     "angle": "Reducerea nu îți ia drepturile. Online: 14 zile de la primire fără motiv (Codul civil, art. 1060), cine plătește transportul, când primești banii. În magazin: schimb în 14 zile la produsele nealimentare fără defect, cu bonul. Ce nu se returnează. Garanția la defecte, excepția defectului anunțat. Ce păstrezi: bonul, confirmarea, capturile.",
-    "tools": ["ghid:cumparaturi-online-dreptul-de-retur-fara-motiv", "ghid:drepturile-consumatorului-returnarea-unui-produs-si-garantia"]
+    "tools": [
+      "ghid:cumparaturi-online-dreptul-de-retur-fara-motiv",
+      "ghid:drepturile-consumatorului-returnarea-unui-produs-si-garantia"
+    ]
   },
   {
     "day": "2026-11-21",
     "type": "eveniment",
     "topic": "Plătești online la reduceri: cardul separat, limita și codurile pe care nu le dai nimănui",
     "angle": "Plata cu cardul pe pagina magazinului, nu transfer către o persoană. CVV și codurile din SMS nu se dau nimănui (BNM). Citești SMS-ul de confirmare: suma și comerciantul. Card separat sau limită pentru internet, notificări la fiecare plată. Ce faci la o plată străină: blochezi cardul, contestare în cel mult 13 luni (Legea 114/2012), chargeback când magazinul nu livrează.",
-    "tools": ["ghid:plata-cu-cardul-contestare-tranzactie-chargeback", "ghid:black-friday-escrocherii-magazine-false-si-mesaje-de-la-curier"]
+    "tools": [
+      "ghid:plata-cu-cardul-contestare-tranzactie-chargeback",
+      "ghid:black-friday-escrocherii-magazine-false-si-mesaje-de-la-curier"
+    ]
   },
   {
     "day": "2026-11-22",
     "type": "eveniment",
     "topic": "Ce merită cumpărat de Black Friday și ce nu: lista înainte de reduceri",
     "angle": "Unde apar reducerile reale: electronice și electrocasnice (mai ales modelele de anul trecut), haine de iarnă, cadouri planificate. Ce nu merită: produse noi, lucruri de impuls, pachete la produse care expiră, „doar azi”. Lista cu prețul maxim, livrarea inclusă în calcul. Lista de verificare înainte de plată. Vorbește cu părinții despre mesajele false.",
-    "tools": ["ghid:black-friday-in-moldova-cum-cumperi-ieftin-fara-sa-te-pacalesti", "ghid:escrocheriile-care-vizeaza-varstnicii-cum-iti-protejezi-parintii"]
+    "tools": [
+      "ghid:black-friday-in-moldova-cum-cumperi-ieftin-fara-sa-te-pacalesti",
+      "ghid:escrocheriile-care-vizeaza-varstnicii-cum-iti-protejezi-parintii"
+    ]
+  },
+  {
+    "day": "2026-12-31",
+    "type": "eveniment",
+    "topic": "Din 1 ianuarie, salariul net crește: scutirea personală urcă la 40.020 de lei pe an",
+    "angle": "Legea nr. 247/2026 (Monitorul Oficial 31.10.2026): scutirea personală crește de la 29.700 la 40.020 lei pe an (3.335 lei pe lună în loc de 2.475), cea majorată de la 34.620 la 46.680 lei, cea pentru o persoană întreținută de la 9.900 la 11.040 lei. Impozitul rămâne 12%. Exemplu: cu dreptul la scutirea personală, impozitul scade cu circa 103 lei pe lună (860 lei × 12%), circa 1.238 lei pe an. Salariul brut nu crește automat. Cine are dreptul la scutire și ce declarație dai angajatorului.",
+    "tools": [
+      "ghid:ce-se-schimba-de-la-1-ianuarie-2027-in-moldova",
+      "calc:salariu-net",
+      "ghid:salariul-minim-si-impozitul-pe-venit-cat-ramane-in-mana"
+    ]
+  },
+  {
+    "day": "2027-01-01",
+    "type": "eveniment",
+    "topic": "Restaurante, cafenele și hoteluri: TVA de 12% în loc de 8% din 1 ianuarie 2027",
+    "angle": "Legea nr. 247/2026: alimentația publică și cazarea trec de la cota TVA de 8% la 12% de la 1 ianuarie 2027. Pâinea, laptele, ouăle, fructele și legumele proaspete rămân la 8%; cerealele și semințele oleaginoase păstrează 8% până la sfârșitul lui 2027. Exemplu: un meniu de 100 de lei ar ajunge la circa 103,70 lei dacă restaurantul trece creșterea în preț. Cota standard rămâne 20%.",
+    "tools": [
+      "ghid:ce-se-schimba-de-la-1-ianuarie-2027-in-moldova",
+      "ghid:cum-compari-preturile-la-alimente-si-promotiile"
+    ]
+  },
+  {
+    "day": "2027-01-02",
+    "type": "eveniment",
+    "topic": "Accize mai mari din 2027: motorina și țigările cu 20%, celelalte produse cu 10%",
+    "angle": "Legea nr. 247/2026: acciza la motorină și la produsele din tutun crește cu 20%, la majoritatea celorlalte produse cu accize cu 10%, de la 1 ianuarie 2027. Accizele trec în preț treptat; prețurile maxime la carburanți le anunță zilnic ANRE (anre.md). Cum îți calculezi costul unui drum și cum economisești combustibil.",
+    "tools": [
+      "ghid:ce-se-schimba-de-la-1-ianuarie-2027-in-moldova",
+      "calc:cost-calatorie"
+    ]
+  },
+  {
+    "day": "2027-01-03",
+    "type": "eveniment",
+    "topic": "Accize noi din 2027: băuturile cu zahăr, energizantele, artificiile și lichidele fără nicotină",
+    "angle": "Legea nr. 247/2026 introduce de la 1 ianuarie 2027 accize noi pentru băuturile energizante și unele băuturi răcoritoare cu zahăr sau îndulcitori, pentru lichidele de țigară electronică fără nicotină și pentru articolele pirotehnice. Ce înseamnă pentru prețuri; de ce statele taxează băuturile cu zahăr (sănătate). Fără cifre neconfirmate pe litru.",
+    "tools": [
+      "ghid:ce-se-schimba-de-la-1-ianuarie-2027-in-moldova"
+    ]
+  },
+  {
+    "day": "2027-01-04",
+    "type": "eveniment",
+    "topic": "Cartela SIM preplătită: de la 1 martie 2027 se activează doar cu buletinul",
+    "angle": "Modificările la Legea comunicațiilor electronice, votate în septembrie 2026: de la 1 martie 2027, cartelele SIM și eSIM preplătite noi se activează doar după identificarea cu IDNP (în magazin sau online, inclusiv cu semnătura mobilă). Cartelele activate din 1 septembrie 2026 se identifică până la 1 iunie 2027, celelalte până la 31 august 2027. Amenda pentru activare fără identificare: până la 3.000 de lei. Pași practici, ce faci pentru cartela părinților, atenție la escrocii care cer date „pentru identificare”.",
+    "tools": [
+      "ghid:ce-se-schimba-de-la-1-ianuarie-2027-in-moldova",
+      "ghid:escrocheriile-in-moldova-cum-le-recunosti-si-ce-faci"
+    ]
+  },
+  {
+    "day": "2027-01-05",
+    "type": "eveniment",
+    "topic": "Coletele de pe Temu și AliExpress în 2027: TVA de 20% și taxa de 12 lei",
+    "angle": "Din 1 noiembrie 2026, coletele de până la 150 de euro au TVA de 20% (Legea nr. 247/2026). Legea prevede și o taxă de gestionare de 12 lei pe colet, plătită de destinatar și încasată de operatorul poștal la predare; sursele diferă asupra datei de la care se încasează efectiv (1 noiembrie 2026 sau 2027, Ministerul Finanțelor). Exemplu de calcul pentru un colet de 30 de euro. Cum verifici ce plătești înainte de comandă.",
+    "tools": [
+      "ghid:colete-din-strainatate-tva-20-din-1-noiembrie",
+      "ghid:ce-se-schimba-de-la-1-ianuarie-2027-in-moldova"
+    ]
+  },
+  {
+    "day": "2027-01-06",
+    "type": "eveniment",
+    "topic": "Dividendele cu 8% și casele de peste 4 milioane: ce impozite cresc din 2027",
+    "angle": "Legea nr. 247/2026: dividendele din profitul obținut începând cu 2027 se impozitează cu 8% în loc de 6%. Locuințele evaluate la peste 4 milioane de lei plătesc 0,8% pe partea care depășește 4 milioane (NewsMaker). Impozitul pe venit din activități financiare și de asigurări crește de la 12% la 18%. Cine e afectat și cine nu (majoritatea proprietarilor nu).",
+    "tools": [
+      "ghid:ce-se-schimba-de-la-1-ianuarie-2027-in-moldova",
+      "ghid:impozitul-pe-bunurile-imobiliare-cine-plateste-cat-si-pana-cand"
+    ]
+  },
+  {
+    "day": "2027-01-07",
+    "type": "eveniment",
+    "topic": "Gazul și curentul din 1 aprilie 2027: TVA mai mare peste 150 m³ și 150 kWh pe lună",
+    "angle": "Legea nr. 247/2026: de la 1 aprilie 2027, facilitatea la TVA pentru casă rămâne doar pentru primii 150 kWh de curent pe lună pe loc de consum și primii 150 m³ de gaz pe lună (8%); ce trece peste se taxează cu 20%. Tarifele actuale: gaz 26,14 lei/m³ cu TVA; curent din 27.11.2026: Premier Energy 4,58 lei/kWh, FEE Nord 4,99 lei/kWh (ANRE nr. 738 și 737). Cine e afectat (casele încălzite pe gaz, iarna) și cum îți verifici consumul pe factură.",
+    "tools": [
+      "ghid:ce-se-schimba-de-la-1-ianuarie-2027-in-moldova",
+      "calc:factura-gaz",
+      "calc:factura-curent"
+    ]
   }
 ]
