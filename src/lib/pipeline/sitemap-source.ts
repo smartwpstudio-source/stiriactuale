@@ -20,6 +20,27 @@ export function parseNewsSitemap(xml: string, feedId: string, sourceName: string
   });
 }
 
+// Site-uri WordPress cu RSS-ul și harta închise, dar cu API-ul public deschis (/wp-json/wp/v2/posts).
+// Rotalianul (Italia, 2026-12-05, cerut de editor): scrie mai ales despre români; intră DOAR ce
+// pomenește moldovenii în titlu sau rezumat (~15 din 100), restul nici nu ajunge la clasificare.
+export const WP_FEEDS = [{ id: "rotalianul", name: "Rotalianul (Italia)", url: "https://rotalianul.com", only: /moldov|basarab|chi[sș]in[aă]u/i }];
+
+export async function fetchWpPosts(f: (typeof WP_FEEDS)[number]): Promise<RawCandidate[]> {
+  const res = await fetch(`${f.url}/wp-json/wp/v2/posts?per_page=30&_fields=date_gmt,link,title,excerpt`, {
+    headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`${f.url}: ${res.status}`);
+  const posts = (await res.json()) as { date_gmt: string; link: string; title: { rendered: string }; excerpt: { rendered: string } }[];
+  const text = (h: string) => decodeEntities(h.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  return posts.flatMap((p) => {
+    const title = text(p.title.rendered);
+    const summary = text(p.excerpt.rendered) || title;
+    if (!title || !f.only.test(`${title} ${summary}`)) return [];
+    return [{ title, summary, sourceName: f.name, sourceUrl: p.link, publishedAt: new Date(`${p.date_gmt}Z`), feedId: f.id }];
+  });
+}
+
 export async function fetchNewsSitemap(url: string, feedId: string, sourceName: string, language: string): Promise<RawCandidate[]> {
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36" },
