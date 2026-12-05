@@ -14,7 +14,9 @@ function GoogleG() {
   );
 }
 
-export function GooglePreferred({ className = "" }: { className?: string }) {
+// 2026-12-06: și pe ghiduri (RO+RU, jumătate din clickurile din Google); update-ul Google din
+// decembrie 2026 personalizează rezultatele — cine ne-a ales ca sursă ne vede mai sus.
+export function GooglePreferred({ className = "", lang = "ro" }: { className?: string; lang?: "ro" | "ru" }) {
   return (
     <a
       href={GOOGLE_PREFERRED_URL}
@@ -24,7 +26,7 @@ export function GooglePreferred({ className = "" }: { className?: string }) {
     >
       <span className="flex items-center gap-3 rounded-full bg-white px-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-[#0b2a6f]">
         <GoogleG />
-        Adaugă Știri Actuale ca sursă preferată pe Google
+        {lang === "ru" ? "Добавить Știri Actuale в предпочитаемые источники Google" : "Adaugă Știri Actuale ca sursă preferată pe Google"}
       </span>
     </a>
   );

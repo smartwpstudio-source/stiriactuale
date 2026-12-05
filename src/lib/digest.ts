@@ -9,6 +9,7 @@ import { getSaintDay } from "@/lib/calendar-data";
 import { churchDay, civilDays, formatDay, weekday, yearFeasts } from "@/lib/orthodox";
 import { todayChisinau } from "@/components/orthodox-calendar";
 import { dayPath, getHistoryDay, yearLabel } from "@/lib/history";
+import { GOOGLE_PREFERRED_URL } from "@/components/google-preferred";
 
 // Rezumatele din canalul Telegram (decizia proprietarului, 2026-10-05):
 //  - 08:00 „Bună dimineața”: știrile publicate de la 22:00 încoace (noaptea
@@ -75,6 +76,10 @@ export async function morningDigest(): Promise<string> {
     lines.push("", "📜 <b>Azi în istorie</b>", ...picked.map((e) => `<b>${yearLabel(e.an)}</b> – ${esc(e.text)}`));
     lines.push(`<a href="${SITE_URL}${dayPath(month, today.getUTCDate())}">Mai mult despre această zi</a>`);
   }
+  // 2026-12-06: de două ori pe lună, rugămintea „sursă preferată” — Google personalizează mai mult
+  // rezultatele (update-ul din decembrie 2026): cine ne-a ales vede știrile noastre mai sus
+  if (today.getUTCDate() === 1 || today.getUTCDate() === 15)
+    lines.push("", `⭐ Vrei să vezi știrile noastre mai sus în Google? <a href="${GOOGLE_PREFERRED_URL}">Adaugă Știri Actuale ca sursă preferată</a> (un clic, bifezi site-ul).`);
   lines.push("", `👉 <a href="${SITE_URL}/">Toate știrile, pe stiriactuale.info</a>`);
   return lines.join(NL);
 }

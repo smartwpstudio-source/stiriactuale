@@ -10,6 +10,7 @@ import { T, calcListPath, calcPath, calcText, type Lang } from "@/components/cal
 import { ToolNews } from "@/components/tool-news";
 import { availableCalculators, CALCULATORS } from "@/lib/calculators";
 import { getCalcParams } from "@/lib/calculators-data";
+import { calcExplainer } from "@/lib/calc-explainers";
 import { ruPath, ruSlugs } from "@/lib/content/guides-ru";
 import { SITE_URL } from "@/lib/seo";
 
@@ -103,9 +104,11 @@ export async function CalculatorView({ slug, lang }: { slug: string; lang: Lang 
   const r = await loadCalculator(slug, lang);
   if (!r) return null;
   const t = T[lang].page;
+  const params = await getCalcParams();
+  const explainer = calcExplainer(slug, params, lang);
   // calculatoarele înrudite (doar cele disponibile)
   const see: readonly string[] = "see" in r.calc ? r.calc.see : [];
-  const seeCalcs = see.length ? availableCalculators(await getCalcParams()).filter((c) => see.includes(c.slug)).map((c) => calcText(c, lang)) : [];
+  const seeCalcs = see.length ? availableCalculators(params).filter((c) => see.includes(c.slug)).map((c) => calcText(c, lang)) : [];
   // ghidul pereche: în rusă doar dacă există traducerea
   const guide = "guide" in r.calc ? r.calc.guide : undefined;
   const guideHref = guide && (lang === "ro" ? `/ghiduri/${guide}/` : (await ruSlugs()).has(guide) ? ruPath(guide) : undefined);
@@ -118,6 +121,33 @@ export async function CalculatorView({ slug, lang }: { slug: string; lang: Lang 
       <OtherLanguage lang={lang} href={calcPath(slug, other(lang))} />
       {lang === "ro" && <ToolNews tool={`calc:${slug}`} />}
       <div className="mt-6">{r.body}</div>
+      {explainer && (
+        <section className="mt-8">
+          <h2 className="font-serif text-2xl text-ink">{lang === "ro" ? "Cum se calculează" : "Как считается"}</h2>
+          {explainer.how.map((p) => (
+            <p key={p} className="mt-3 text-ink">{p}</p>
+          ))}
+          <h2 className="mt-6 font-serif text-2xl text-ink">{lang === "ro" ? "Exemple calculate" : "Примеры расчёта"}</h2>
+          <dl className="mt-2">
+            {explainer.faq.map((f) => (
+              <div key={f.q} className="border-b border-line py-3">
+                <dt className="font-medium text-ink">{f.q}</dt>
+                <dd className="mt-1 text-sub">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                mainEntity: explainer.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+              }).replace(/</g, "\\u003c"),
+            }}
+          />
+        </section>
+      )}
       {guideHref && (
         <Link prefetch={false} href={guideHref} className="mt-6 block rounded border border-line bg-white p-4 text-ink hover:border-teal">
           <span className="block font-mono text-xs uppercase tracking-wide text-teal">{t.guide}</span>

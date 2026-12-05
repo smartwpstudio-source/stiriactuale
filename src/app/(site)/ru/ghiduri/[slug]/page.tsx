@@ -3,6 +3,7 @@ import { WithSideAd } from "@/components/side-ad";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ShareButtons } from "@/components/share-buttons";
+import { GooglePreferred } from "@/components/google-preferred";
 import { sanitizeBody } from "@/lib/content/sanitize";
 import { AdBody } from "@/components/ad-body";
 import { ADSENSE_IN_ARTICLE_SLOT } from "@/lib/adsense";
@@ -165,6 +166,7 @@ export default async function RuGuidePage({ params }: PageProps<"/ru/ghiduri/[sl
         </p>
       </aside>
       )}
+      <GooglePreferred className="mt-6" lang="ru" />
     </article>
     </WithSideAd>
   );
