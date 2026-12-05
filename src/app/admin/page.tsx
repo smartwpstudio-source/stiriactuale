@@ -146,7 +146,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <PhotoField name="photos" multiple />
             <input
               name="credit"
-              placeholder="Foto: autorul (ex. IGSU); gol = foto ilustrativă"
+              placeholder="Foto: autorul (ex. IGSU); gol = imagine simbol, se refolosește"
               className="w-72 rounded border border-line px-2 py-1 text-ink"
             />
             <input
