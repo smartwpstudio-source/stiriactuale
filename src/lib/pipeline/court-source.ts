@@ -107,7 +107,9 @@ export async function fetchCourtDecisions(known: (urls: string[]) => Promise<Set
       // la penal, tematica e des doar „CP al RM”: atunci titlul spune doar tipul hotărârii
       const subject = /[a-zăâîșț]{6,}/i.test(cleaned) && !/^(t\.|lit\.|CP\b|Cod)/i.test(cleaned) ? cleaned : "";
       out.push({
-        title: `${court.name}: ${subject || "hotărâre"} (${r.type.toLowerCase()})`,
+        // fără numele instanței în titlu (2026-12-07): „Judecătoria Căușeni:” trăgea în raionul Căușeni
+        // știri din Anenii Noi și Ștefan Vodă (sedii ale aceleiași judecătorii)
+        title: `Hotărâre judecătorească: ${subject || "hotărâre"} (${r.type.toLowerCase()})`,
         summary: courtSummary(text),
         sourceName: court.name,
         sourceUrl: r.pdf,

@@ -227,7 +227,7 @@ const COURT_RULES = [
   "- Spui ce s-a întâmplat (când, unde, cum, pe scurt), apoi ce a decis instanța: sancțiunea exactă (amenda în lei, orele de muncă, pedeapsa, suspendarea, permisul).",
   "- Sursa, în primul paragraf: „potrivit hotărârii Judecătoriei <numele instanței din hotărâre>, sediul ..., din 9 noiembrie 2026”. Dacă hotărârea poate fi atacată (recurs, apel), spune-o la final: nu e definitivă.",
   "- Fără considerentele juridice, fără citate din articolele de lege, fără jurisprudența CEDO. Limbaj simplu, ca o știre locală.",
-  "- Nu adăuga detalii care nu sunt în hotărâre. Titlul începe cu raionul („Dondușeni: ...”) și spune fapta și sancțiunea.",
+  "- Nu adăuga detalii care nu sunt în hotărâre. Titlul începe cu raionul UNDE S-A ÎNTÂMPLAT FAPTA sau unde locuiește persoana („Dondușeni: ...”), NU cu raionul instanței: Judecătoria Căușeni judecă și cauze din Anenii Noi și Ștefan Vodă, Judecătoria Criuleni și din Dubăsari etc. (editorul, 2026-12-07: un caz din Puhăceni, Anenii Noi, a ieșit „Căușeni: ...”). Titlul spune fapta și sancțiunea.",
 ].join("\n");
 
 export async function generateArticle(
