@@ -13,7 +13,11 @@ import type { RawCandidate } from "./types";
 // exclude nimic (surse cu credibilitate scăzută nu sunt în listă deloc).
 // `telegram` = canalul public al redacției — vizualizările și reacțiile de acolo
 // măsoară interesul public (telegram-signal.ts). Moldova 1 și Moldpres n-au.
-export const FEEDS: { id: string; name: string; url: string; trusted: boolean; telegram?: string }[] = [
+// „România pentru moldoveni” (editorul, 2026-12-09): din presa românească doar știrile care pomenesc
+// Republica Moldova, Chișinăul sau vămile de pe Prut. „Moldova” singur e de obicei regiunea din România.
+const RO_MD = /Republica Moldova|R\.\s?Moldova|Chi[șş]in[ăa]u|basarab|moldoveni(?:i|lor)? din R|cet[ăa][țţ]eni moldoveni|peste Prut|Albi[țţ]a|Leu[șş]eni|Sculeni|Giurgiule[șş]ti|Oancea|R[ăa]d[ăa]u[țţ]i-Prut|St[âa]nca/i;
+
+export const FEEDS: { id: string; name: string; url: string; trusted: boolean; telegram?: string; only?: RegExp }[] = [
   { id: "unimedia", name: "Unimedia", url: "https://www.unimedia.info/rss/news.xml", trusted: false, telegram: "unimedia_info" },
   { id: "moldova1", name: "Moldova 1", url: "https://moldova1.md/rss", trusted: true },
   { id: "ziarulnational", name: "Ziarul Național", url: "https://ziarulnational.md/feed/", trusted: false, telegram: "ziarulnational" },
@@ -40,6 +44,15 @@ export const FEEDS: { id: string; name: string; url: string; trusted: boolean; t
   { id: "gazetaromaneasca", name: "Gazeta Românească (Italia)", url: "https://www.gazetaromaneasca.com/feed/", trusted: false },
   { id: "ziarulromanesc", name: "Ziarul Românesc (Regatul Unit)", url: "https://www.ziarulromanesc.net/feed/", trusted: false },
   { id: "stiridiaspora", name: "Știri Diaspora", url: "https://www.stiridiaspora.ro/feed/", trusted: false },
+  // județele de la Prut și presa națională din România, filtrate cu RO_MD; verificate live 2026-12-09
+  // (Ziarul de Iași și Viața liberă din Galați: 403 pentru clienți non-browser)
+  { id: "bzi", name: "BZI (Iași)", url: "https://www.bzi.ro/rss", trusted: false, only: RO_MD },
+  { id: "iasitvlife", name: "Iași TV Life", url: "https://www.iasitvlife.ro/feed", trusted: false, only: RO_MD },
+  { id: "newsiasi", name: "News Iași", url: "https://www.newsiasi.ro/feed", trusted: false, only: RO_MD },
+  { id: "vremeanoua", name: "Vremea Nouă (Vaslui)", url: "https://www.vremeanoua.ro/feed/", trusted: false, only: RO_MD },
+  { id: "monitorulbt", name: "Monitorul de Botoșani", url: "https://www.monitorulbt.ro/feed/", trusted: false, only: RO_MD },
+  { id: "botosaninews", name: "Botoșani News", url: "https://www.botosaninews.ro/feed", trusted: false, only: RO_MD },
+  { id: "digi24-md", name: "Digi24", url: "https://www.digi24.ro/rss", trusted: false, only: RO_MD },
   // ambasadele: deplasările consulare (consulat mobil), actele gata de ridicare, anunțuri
   ...Object.entries({
     italia: "Italia", germania: "Germania", spania: "Spania", franta: "Franța", regatulunit: "Regatul Unit",
@@ -53,7 +66,10 @@ export const TRUSTED_SOURCES = new Set(FEEDS.filter((f) => f.trusted).map((f) =>
 // Telegram (telegram-source.ts), după RSS-uri.
 export async function fetchAllSources() {
   const sources = [
-    ...FEEDS.map((f) => ({ id: f.id, read: () => fetchRssFeed(f.url, f.id, f.name) })),
+    ...FEEDS.map((f) => ({
+      id: f.id,
+      read: () => fetchRssFeed(f.url, f.id, f.name).then((list) => (f.only ? list.filter((c) => f.only!.test(`${c.title} ${c.summary}`)) : list)),
+    })),
     ...TELEGRAM_FEEDS.map((f) => ({ id: f.id, read: () => fetchTelegramChannel(f.channel, f.id, f.name) })),
     ...SITEMAP_FEEDS.map((f) => ({ id: f.id, read: () => fetchNewsSitemap(f.url, f.id, f.name, f.language) })),
     ...WP_FEEDS.map((f) => ({ id: f.id, read: () => fetchWpPosts(f) })),
