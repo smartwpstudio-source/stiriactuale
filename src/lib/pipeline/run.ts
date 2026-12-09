@@ -319,6 +319,15 @@ export async function runPipeline(): Promise<PipelineRunSummary> {
         console.log(`Linkul editorului NU e articolul ${id} (alt eveniment), se publică: ${c.group.representativeTitle.slice(0, 80)}`);
         continue;
       }
+      // cu informații noi, linkul editorului e articol nou legat ca „Continuare”, nu completare
+      // (2026-12-09: craterul și bateriile dronei de la Tîrnova, cu poze de la fața locului, au
+      // fost topite în articolul de dimineață; editorul: „știre nouă, detalii noi”)
+      const [full] = await db.select({ title: articles.title, body: articles.bodyHtml }).from(articles).where(eq(articles.id, id));
+      if (full && (await newFacts(full, c.group)).length) {
+        console.log(`Linkul editorului aduce informații noi, articol nou (Continuare la ${id}): ${c.group.representativeTitle.slice(0, 80)}`);
+        Object.assign(c.classification, { updateOf: undefined, continuesId: id, continuesTitle: old.title });
+        continue;
+      }
       console.log(`Linkul editorului e deja publicat, completează articolul ${id}: ${c.group.representativeTitle.slice(0, 80)}`);
       toPublish.splice(toPublish.indexOf(c), 1);
       updates.push({ ...c, articleId: id });
