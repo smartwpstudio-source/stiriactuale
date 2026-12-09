@@ -24,7 +24,7 @@ import { toEmbedUrl, youtubeThumb } from "@/lib/video";
 import { RAION_NAMES } from "@/lib/content/geo";
 import { stripDiacritics } from "./text-normalize";
 import { shortVideoArticle } from "./video-article";
-import { flagCardImage, INSTITUTIONS } from "./flag-card";
+import { flagCardImage, INSTITUTIONS, raionCardImage } from "./flag-card";
 import { isDuplicate, loadRecentFingerprints, loadUsedImageIds, publishArticle, updateBriefArticle } from "./publish";
 import { mapWithConcurrency } from "./concurrency";
 import { HAIKU_MODEL, OPUS_MODEL, spentUsd, structured } from "./llm";
@@ -479,6 +479,14 @@ export async function runPipeline(): Promise<PipelineRunSummary> {
         // coperta spune subiectul (editorul, 2026-11-05): cardul temei înaintea steagului și a
         // siglei; steagurile vin întâi doar la relațiile dintre state (vizite, acorduri)
         const diplomacy = foreign && generated.card_tema === "diplomatie";
+        // rezerva știrilor din raioane (editorul, 2026-12-09): cardul cu stema raionului și o clădire
+        // a lui (primăria, consiliul raional), când nicio poză-simbol nu se potrivește sau toate au
+        // fost folosite recent; la hotărârile judecătorești, „Hotărâre judecătorească”
+        const { locality } = c.classification;
+        const raionCard = () =>
+          locality
+            ? raionCardImage(locality, isCourt(c), places, generated.slug).catch((err) => (console.error(`Card raion: ${err instanceof Error ? err.message : err}`), null))
+            : null;
         const place = editor || official || diplomacy ? null : await matchPlacePhoto(subject, places, c.classification.locality, recentImages);
         const image = editor
           ? editor
@@ -491,6 +499,7 @@ export async function runPipeline(): Promise<PipelineRunSummary> {
             (c.classification.section === "diaspora" ? diasporaCard(c.classification.country, places, recentImages) : null) ??
             // cardul ales de AI după subiectul principal (chooseCard), înaintea steagului și a siglei
             (await chooseCard(subject, places, recentImages)) ??
+            (await raionCard()) ??
             (foreign ? await card() : null) ??
             (inst ? await logoCard() : null) ??
             // știre despre oameni și instituții: doar cardul spus de subiect, nu cel al temei
