@@ -187,7 +187,14 @@ export async function renderRaionCard(slug: string, court: boolean, photo?: Buff
     .toBuffer();
 }
 
-export async function raionCardImage(slug: string, court: boolean, places: { id: string; locality?: string; photos: { url: string }[] }[], articleSlug: string) {
+export async function raionCardImage(slug: string, court: boolean, places: { id: string; locality?: string; photos: { url: string; credit?: string; alt?: string }[] }[], articleSlug: string) {
+  // stânga Nistrului și Găgăuzia au deja cardurile lor (card-transnistria / card-gagauzia)
+  const cardId = { transnistria: "card-transnistria", rabnita: "card-transnistria", gagauzia: "card-gagauzia" }[slug];
+  const own = (cardId && places.find((p) => p.id === cardId)?.photos) || [];
+  if (own.length) {
+    const p = own[Math.floor(Math.random() * own.length)];
+    return { url: p.url, resourceId: null, credit: p.credit ?? "Imagine simbol", alt: p.alt };
+  }
   // ponytail: clădire la întâmplare din cele 1-4 ale raionului; rotație după „recent” dacă tot se repetă
   const urls = places.filter((p) => p.locality === slug && /^(consiliul|primaria)-/.test(p.id)).flatMap((p) => p.photos.map((f) => f.url));
   const url = urls[Math.floor(Math.random() * urls.length)];
