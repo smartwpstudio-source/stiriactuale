@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { putMedia } from "@/lib/media";
+import { RAION_NAMES } from "@/lib/content/geo";
 
 // Cardul cu steaguri (2026-10-27): la știrile despre state, politicieni, instituții
 // și clădiri cunoscute, poza de stoc (un om oarecare la telefon) sau cea generată
@@ -64,16 +65,35 @@ export const INSTITUTIONS: Record<string, [name: string, logo: string]> = {
   sanatate: ["Ministerul Sănătății", "stema"],
 };
 
+// Cardul raionului (editorul, 2026-12-09): știrile regionale fără poză proprie și hotărârile
+// judecătorești primesc stema raionului, nu o poză aleasă de AI care poate minți. Stemele:
+// Wikimedia Commons (content/steme/); lipsă -> stema de stat. „raion:<slug>” în loc de instituție.
+const STEME = path.join(process.cwd(), "content", "steme");
+function emblem(key?: string): [name: string, file: string] | undefined {
+  if (!key) return undefined;
+  if (key.startsWith("raion:")) {
+    const slug = key.slice(6);
+    const n = RAION_NAMES[slug];
+    if (!n) return undefined;
+    const name = ["chisinau", "balti"].includes(slug) ? `Municipiul ${n}` : slug === "gagauzia" ? "UTA Găgăuzia" : slug === "transnistria" ? "Stânga Nistrului" : `Raionul ${n}`;
+    const file = path.join(STEME, `${slug}.png`);
+    // stânga Nistrului: niciodată stema regimului separatist
+    return [name, slug !== "transnistria" && existsSync(file) ? file : path.join(SIGLE, "stema.png")];
+  }
+  const i = INSTITUTIONS[key];
+  return i && [i[0], path.join(SIGLE, `${i[1]}.png`)];
+}
+
 export async function renderFlagCard(codes: string[], label: string, theme: string = "diplomatie", institution?: string): Promise<Buffer> {
   const t = CARD_THEMES[theme as CardTheme] ?? CARD_THEMES.diplomatie;
-  const inst = institution ? INSTITUTIONS[institution] : undefined;
+  const inst = emblem(institution);
   const flags = inst ? [] : [...new Set(codes.map((c) => c.toLowerCase()))].filter(hasFlag).slice(0, 3);
   if (!inst && !flags.length) flags.push("md");
   const W = 1200;
   const H = 675;
   // sigla: cel mult 210 înălțime, 480 lățime; siglele mici de pe site-uri
   // (CEC, ANSA ~100 px) nu se măresc peste 2,2x — altfel ies încețoșate
-  const logo = inst && (await sharp(path.join(SIGLE, `${inst[1]}.png`)).metadata());
+  const logo = inst && (await sharp(inst[1]).metadata());
   const k = logo ? Math.min(210 / logo.height!, 480 / logo.width!, 2.2) : 0;
   const lw = logo ? Math.round(logo.width! * k) : 0;
   const lh = logo ? Math.round(logo.height! * k) : 0;
@@ -112,7 +132,7 @@ export async function renderFlagCard(codes: string[], label: string, theme: stri
   const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${body}</svg>`;
   const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${fw}" height="${fh}"><rect width="${fw}" height="${fh}" rx="10"/></svg>`);
   const layers = inst
-    ? [{ input: await sharp(path.join(SIGLE, `${inst[1]}.png`)).resize(lw, lh).png().toBuffer(), left: Math.round(x0 + (fw - lw) / 2), top: Math.round(y0 + (fh - lh) / 2) }]
+    ? [{ input: await sharp(inst[1]).resize(lw, lh).png().toBuffer(), left: Math.round(x0 + (fw - lw) / 2), top: Math.round(y0 + (fh - lh) / 2) }]
     : await Promise.all(
     flags.map(async (code, i) => ({
       input: await sharp(readFileSync(path.join(FLAGS, `${code}.svg`)), { density: 300 })
@@ -130,6 +150,55 @@ export async function renderFlagCard(codes: string[], label: string, theme: stri
 export async function flagCardImage(codes: string[], label: string, slug: string, theme?: string, institution?: string) {
   const buf = await renderFlagCard(codes, label, theme, institution);
   const url = await putMedia(`articole/${slug}-card.jpg`, new Uint8Array(buf), "image/jpeg");
-  const who = institution && INSTITUTIONS[institution] ? INSTITUTIONS[institution][0] : codes.map(countryName).join(", ");
+  const who = emblem(institution)?.[0] ?? codes.map(countryName).join(", ");
   return { url, resourceId: null, credit: "Grafică: Știri Actuale", alt: `${who}: ${label}` };
+}
+
+// Cardul raionului: stema + o clădire a raionului (primăria, consiliul raional) din arhiva de
+// locuri, întunecată spre stânga ca textul să se citească; fără clădire, fundal în culori.
+// Rezerva știrilor din raioane (după pozele-simbol) și a hotărârilor judecătorești.
+export async function renderRaionCard(slug: string, court: boolean, photo?: Buffer): Promise<Buffer> {
+  const [name, file] = emblem(`raion:${slug}`) ?? ["Republica Moldova", path.join(SIGLE, "stema.png")];
+  const label = court ? "Hotărâre judecătorească" : "Știri locale";
+  const W = 1200;
+  const H = 675;
+  const t = court ? CARD_THEMES.justitie : CARD_THEMES.economie;
+  const base = photo
+    ? await sharp(photo).resize(W, H, { fit: "cover" }).toBuffer()
+    : Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.c1}"/><stop offset="1" stop-color="${t.c2}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/></svg>`);
+  const size = Math.min(84, Math.floor(1000 / (name.length * 0.58)));
+  const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  <defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="${photo ? 0.85 : 0}"/><stop offset="0.7" stop-color="#000" stop-opacity="${photo ? 0.35 : 0}"/><stop offset="1" stop-color="#000" stop-opacity="${photo ? 0.1 : 0}"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#d)"/>
+  <rect x="80" y="90" width="200" height="250" rx="18" fill="#FFFFFF"/>
+  <text x="80" y="420" font-family="${FONT}" font-size="34" font-weight="700" fill="${t.accent}">${esc(label)}</text>
+  <text x="76" y="${430 + size}" font-family="${FONT}" font-size="${size}" font-weight="700" fill="#FFFFFF">${esc(name)}</text>
+  <rect x="80" y="${470 + size}" width="120" height="8" rx="4" fill="${t.accent}"/>
+  <text x="${W - 60}" y="${H - 44}" text-anchor="end" font-family="${FONT}" font-size="20" font-weight="700" letter-spacing="3" fill="#FFFFFF" fill-opacity="0.8">ȘTIRI ACTUALE</text>
+</svg>`;
+  const arms = await sharp(file).resize({ width: 170, height: 220, fit: "inside" }).png().toBuffer();
+  const m = await sharp(arms).metadata();
+  return sharp(base)
+    .composite([
+      { input: Buffer.from(overlay), left: 0, top: 0 },
+      { input: arms, left: Math.round(80 + (200 - m.width!) / 2), top: Math.round(90 + (250 - m.height!) / 2) },
+    ])
+    .jpeg({ quality: 86 })
+    .toBuffer();
+}
+
+export async function raionCardImage(slug: string, court: boolean, places: { id: string; locality?: string; photos: { url: string }[] }[], articleSlug: string) {
+  // ponytail: clădire la întâmplare din cele 1-4 ale raionului; rotație după „recent” dacă tot se repetă
+  const urls = places.filter((p) => p.locality === slug && /^(consiliul|primaria)-/.test(p.id)).flatMap((p) => p.photos.map((f) => f.url));
+  const url = urls[Math.floor(Math.random() * urls.length)];
+  const photo = url
+    ? await fetch(url, { signal: AbortSignal.timeout(20_000) })
+        .then(async (r) => (r.ok ? Buffer.from(await r.arrayBuffer()) : undefined))
+        .catch(() => undefined)
+    : undefined;
+  const buf = await renderRaionCard(slug, court, photo);
+  const out = await putMedia(`articole/${articleSlug}-raion.jpg`, new Uint8Array(buf), "image/jpeg");
+  const name = emblem(`raion:${slug}`)?.[0] ?? "Republica Moldova";
+  console.log(`Card raion: ${name}${court ? " (hotărâre)" : ""}${photo ? " + clădire" : ""}`);
+  return { url: out, resourceId: null, credit: "Grafică: Știri Actuale", alt: `${name}: ${court ? "hotărâre judecătorească" : "știri locale"}` };
 }
