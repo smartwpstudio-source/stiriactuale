@@ -33,6 +33,8 @@ export function shortVideoArticle(group: CandidateGroup): GeneratedArticle | nul
   const lead = (sentences.slice(0, 2).join(" ").trim() || `Video publicat de ${item.sourceName}.`).slice(0, 300);
   const quote = sentences.slice(0, 3).join(" ").trim().slice(0, 600);
   const title = item.title.trim();
+  // fără text și cu titlul = numărul postării, nu e articol (2026-12-09: „Video: 50979”)
+  if (!text && /^\d+$/.test(title)) return null;
   return {
     titlu: `Video: ${title}`.slice(0, 120),
     slug: slugify(title) || `video-${Date.now()}`,

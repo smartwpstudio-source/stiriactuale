@@ -24,6 +24,7 @@ import { toEmbedUrl, youtubeThumb } from "@/lib/video";
 import { RAION_NAMES } from "@/lib/content/geo";
 import { stripDiacritics } from "./text-normalize";
 import { shortVideoArticle } from "./video-article";
+import { readVideoSource } from "@/lib/video-source";
 import { flagCardImage, INSTITUTIONS, raionCardImage } from "./flag-card";
 import { isDuplicate, loadRecentFingerprints, loadUsedImageIds, publishArticle, updateBriefArticle } from "./publish";
 import { mapWithConcurrency } from "./concurrency";
@@ -208,6 +209,18 @@ export async function runPipeline(): Promise<PipelineRunSummary> {
           and(eq(candidates.manual, true), isNull(candidates.processedAt)),
         ),
       );
+    // postarea Telegram pe care admin-ul n-a putut-o citi (t.me nu răspunde uneori): titlul rămânea
+    // numărul postării, fără text, și ieșea un articol gol (2026-12-09: „Video: 50979”). Se citește de aici.
+    for (const r of rows) {
+      if (!r.manual || r.processedAt || (r.summary ?? "").trim() || !r.url.startsWith("https://t.me/")) continue;
+      let v: Awaited<ReturnType<typeof readVideoSource>> = null;
+      for (let i = 0; i < 3 && !v; i++) v = await readVideoSource(r.url).catch(() => null);
+      if (!v) continue;
+      const url = v.hasVideo ? r.url : v.embed.replace("https://t.me/", "https://t.me/s/").replace("?embed=1", v.hasPhoto ? "?foto=1" : "");
+      Object.assign(r, { url, title: v.title, summary: v.description, sourceName: v.channel });
+      await db.update(candidates).set({ url, title: v.title, summary: v.description, sourceName: v.channel }).where(eq(candidates.id, r.id));
+      console.log(`Postare Telegram recitită: ${v.title.slice(0, 80)}`);
+    }
     if (night && !rows.some((r) => r.manual && !r.processedAt)) {
       summary.skipped = autoOn ? `în afara orelor de publicare (${hour}:00 la Chișinău) — doar colectare` : "pipeline oprit din admin";
       await finish(run.id, summary);
