@@ -365,8 +365,9 @@ export async function runPipeline(): Promise<PipelineRunSummary> {
       if (!hasAudience(c) && pageOnly >= maxPageOnly) continue;
       // între știrile aceleiași rulări nu există „continuare”: e același fapt, din alte surse
       // (2026-11-03: Dodon la CSJ de două ori, ambele luate drept continuări ale știrii de dimineață)
+      // nici „actualizare” (2026-12-09: incendiul de la Poșta Veche, publicat de două ori la 13:08)
       const sameRun = await checkRecent(c.group, recentWeek.filter((r) => r.id < 0));
-      if (sameRun.duplicateOf || sameRun.continuesId) {
+      if (sameRun.duplicateOf || sameRun.updateOf || sameRun.continuesId) {
         console.log(`Aceeași știre în rulare, nescrisă: ${c.group.representativeTitle.slice(0, 80)}`);
         continue;
       }
