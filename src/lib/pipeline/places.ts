@@ -3,6 +3,7 @@ import path from "node:path";
 import { HAIKU_MODEL, OPUS_MODEL, structured } from "./llm";
 import { and, asc, eq, ilike, isNotNull, isNull, like, notLike, or } from "drizzle-orm";
 import { getDb } from "./db/client";
+import { fitsPlace } from "./image";
 import { articles } from "./db/schema";
 
 // Arhiva de locuri reale din Moldova (Aeroportul Chișinău, vama Leușeni,
@@ -207,6 +208,12 @@ export async function matchPlacePhoto(
     });
     const p = pickRotated(places[match]?.photos ?? [], recent);
     if (places[match]) console.log(`Loc/simbol: „${subject.slice(0, 70)}” -> ${places[match].name.slice(0, 60)}${p ? "" : " (folosită recent)"}`);
+    // tema e titlul articolului editorului, nu ce arată poza: Haiku o vede înainte s-o pună
+    // (2026-12-09: „salariul minim 7.000 de lei” cu poza muncitorilor migranți de la „Salariul minim: străinii…”)
+    if (p && places[match].id.startsWith("simbol-") && !(await fitsPlace([{ id: 0, preview: p.url }], subject)).length) {
+      console.log(`Loc/simbol respinsă (poza nu se potrivește): „${subject.slice(0, 70)}”`);
+      return null;
+    }
     return p && { url: p.url, credit: p.credit, alt: p.alt };
   } catch (err) {
     console.error(`Loc/simbol: alegerea a eșuat — ${err instanceof Error ? err.message.slice(0, 200) : err}`);

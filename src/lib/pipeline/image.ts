@@ -114,7 +114,7 @@ async function pickStock<T extends { id: number; title: string }>(subject: strin
 // nu poate fi luat drept personalul spitalului). Titlul pozei nu ajunge („Caucasian couple…”
 // avea în imagine și altă persoană), așa că Haiku vede pozele. Fără verdict, nicio poză.
 const PEOPLE_CHECK = 5;
-async function fitsPlace<T extends { id: number; preview: string; data?: string }>(photos: T[], subject: string): Promise<T[]> {
+export async function fitsPlace<T extends { id: number; preview: string; data?: string }>(photos: T[], subject: string): Promise<T[]> {
   const got = (
     await Promise.all(
       photos.slice(0, PEOPLE_CHECK).map(async (p) => {
