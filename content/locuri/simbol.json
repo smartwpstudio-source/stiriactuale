@@ -4745,5 +4745,461 @@
         "alt": "Card: Armata Națională — Ministerul Apărării"
       }
     ]
+  },
+  {
+    "id": "ilustratie-foto-deszapezire",
+    "name": "TEMĂ (foto simbol): Deszăpezire: utilaje care curăță drumurile de zăpadă",
+    "keywords": "deszapezire, utilaje deszapezire, drumuri inzapezite, plug de zapada, curatare drumuri, ninsoare, viscol, drumuri nationale",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-deszapezire-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Utilaj de deszăpezire pe un drum dintre sate"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-deszapezire-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Utilaj de deszăpezire pe un drum dintre sate"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-drum-inzapezit",
+    "name": "TEMĂ (foto simbol): Drumuri înzăpezite: trafic îngreunat, vizibilitate redusă iarna",
+    "keywords": "drum inzapezit, trafic ingreunat, ninsoare, vizibilitate redusa, conditii de drum iarna, soferi, cod galben ninsori",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-drum-inzapezit-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Mașini care circulă încet pe un drum înzăpezit"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-drum-inzapezit-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Mașini care circulă încet pe un drum înzăpezit"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-polei-trotuar",
+    "name": "TEMĂ (foto simbol): Polei pe trotuare: gheață, presărare cu nisip și sare, căderi",
+    "keywords": "polei, gheata, trotuare alunecoase, presarare nisip sare, cazaturi, fracturi, ger, poledica",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-polei-trotuar-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Muncitor care presară nisip pe un trotuar cu polei"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-polei-trotuar-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Muncitor care presară nisip pe un trotuar cu polei"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-monoxid-carbon",
+    "name": "TEMĂ (foto simbol): Monoxid de carbon: intoxicații de la sobe, detectoare de fum/CO",
+    "keywords": "monoxid de carbon, intoxicatie, soba, detector, gaze arse, horn, incalzire cu soba, asfixiere",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-monoxid-carbon-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Detector de monoxid de carbon lângă o sobă de teracotă"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-monoxid-carbon-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Detector de monoxid de carbon lângă o sobă de teracotă"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-turturi-bloc",
+    "name": "TEMĂ (foto simbol): Țurțuri la blocuri: pericol pentru trecători, curățarea acoperișurilor",
+    "keywords": "turturi, gheata pe acoperis, blocuri, pericol trecatori, curatare acoperis, iarna, dezghet",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-turturi-bloc-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Țurțuri atârnând de acoperișul unui bloc"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-turturi-bloc-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Țurțuri atârnând de acoperișul unui bloc"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-targ-craciun",
+    "name": "TEMĂ (foto simbol): Târg de Crăciun: sărbători de iarnă în orașe, căsuțe cu lumini",
+    "keywords": "targ de craciun, sarbatori de iarna, craciun, revelion, piata orasului, casute, festivitati",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-targ-craciun-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Târg de Crăciun cu căsuțe luminate într-o piață de oraș"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-targ-craciun-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Târg de Crăciun cu căsuțe luminate într-o piață de oraș"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-brad-oras",
+    "name": "TEMĂ (foto simbol): Bradul de Crăciun din centrul orașului: aprinderea luminilor, sărbători",
+    "keywords": "brad de craciun, pom de iarna, aprinderea luminitelor, piata centrala, sarbatori, craciun, anul nou",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-brad-oras-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Brad de Crăciun împodobit în piața centrală a unui oraș"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-brad-oras-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Brad de Crăciun împodobit în piața centrală a unui oraș"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-masa-sarbatoare",
+    "name": "TEMĂ (foto simbol): Masa de sărbătoare: Crăciun, Paște, Anul Nou, bucate tradiționale",
+    "keywords": "masa de sarbatoare, craciun, anul nou, revelion, bucate traditionale, sarmale, cozonac, preturi produse sarbatori",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-masa-sarbatoare-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Masă de sărbătoare cu bucate tradiționale într-o casă de la sat"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-masa-sarbatoare-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Masă de sărbătoare cu bucate tradiționale într-o casă de la sat"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-vama-coada",
+    "name": "TEMĂ (foto simbol): Cozi la vamă: așteptare la punctele de trecere a frontierei",
+    "keywords": "coada la vama, cozi la frontiera, punct de trecere, vama, Leuseni, Sculeni, Giurgiulesti, Prut, timp de asteptare, trafic la frontiera",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-vama-coada-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Coadă de mașini la un punct de trecere a frontierei, pe pod"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-vama-coada-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Coadă de mașini la un punct de trecere a frontierei, pe pod"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-pod-prut",
+    "name": "TEMĂ (foto simbol): Podul peste Prut: legătura Moldova–România, puncte de trecere",
+    "keywords": "pod peste Prut, Prut, Moldova Romania, punct de trecere, frontiera, Ungheni, Sculeni, Leuseni, Lipcani",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-pod-prut-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Pod peste un râu între două țări, văzut de sus"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-pod-prut-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Pod peste un râu între două țări, văzut de sus"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-pasapoarte-doua",
+    "name": "TEMĂ (foto simbol): Pașapoarte și buletine: cetățenie, acte de identitate, dublă cetățenie",
+    "keywords": "pasaport, buletin, cetatenie romana, dubla cetatenie, acte de identitate, CNP, documente, ASP",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-pasapoarte-doua-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Două pașapoarte și un buletin pe o masă de lemn"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-pasapoarte-doua-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Două pașapoarte și un buletin pe o masă de lemn"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-spital-mare-oras",
+    "name": "TEMĂ (foto simbol): Spital mare regional: tratament în orașele mari, inclusiv în România",
+    "keywords": "spital, spital regional, Iasi, tratament, spitalizare, urgente, ambulante, pacienti moldoveni",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-spital-mare-oras-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Intrarea unui spital regional mare, cu ambulanțe parcate"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-spital-mare-oras-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Intrarea unui spital regional mare, cu ambulanțe parcate"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-sectie-votare",
+    "name": "TEMĂ (foto simbol): Secție de votare: alegeri, alegători la urne",
+    "keywords": "sectie de votare, alegeri, vot, urne, buletine de vot, CEC, alegatori, referendum, diaspora vot",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-sectie-votare-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Secție de votare într-o sală de sport a unei școli"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-sectie-votare-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Secție de votare într-o sală de sport a unei școli"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-produse-retrase",
+    "name": "TEMĂ (foto simbol): Produse retrase de pe rafturi: rechemări, alimente neconforme, ANSA",
+    "keywords": "produse retrase, rechemare, ANSA, alimente neconforme, magazin, rafturi, siguranta alimentelor, lot retras",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-produse-retrase-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Produse retrase de pe raftul unui supermarket"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-produse-retrase-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Produse retrase de pe raftul unui supermarket"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-laborator-alimente",
+    "name": "TEMĂ (foto simbol): Laborator de analize alimentare: controale ANSA, probe, siguranța alimentelor",
+    "keywords": "laborator, analize alimente, ANSA, probe, siguranta alimentelor, control, pesticide, contaminare",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-laborator-alimente-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Laborant care analizează probe de alimente"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-laborator-alimente-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Laborant care analizează probe de alimente"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-ferma-porci",
+    "name": "TEMĂ (foto simbol): Fermă de porci: pesta porcină, controale veterinare, focare",
+    "keywords": "ferma porci, pesta porcina africana, PPA, focar, veterinar, ANSA, carantina, porcine, sacrificare",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-ferma-porci-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Inspector veterinar într-o fermă de porci de la sat"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-ferma-porci-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Inspector veterinar într-o fermă de porci de la sat"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-benzinarie-pret",
+    "name": "TEMĂ (foto simbol): Benzinărie: prețuri la carburanți, alimentare cu benzină și motorină",
+    "keywords": "benzinarie, pret carburanti, benzina, motorina, ANRE, scumpiri carburanti, plafonare pret, alimentare",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-benzinarie-pret-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Mașină la alimentat într-o benzinărie, seara"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-benzinarie-pret-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Mașină la alimentat într-o benzinărie, seara"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-asfalt-nou",
+    "name": "TEMĂ (foto simbol): Drum nou asfaltat în sat: reparații, investiții locale, drumuri reabilitate",
+    "keywords": "asfaltare, drum nou, reparatie drum, sat, investitii, primarie, drumuri bune, reabilitare drum, Drumuri bune",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-asfalt-nou-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Stradă de sat proaspăt asfaltată"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-asfalt-nou-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Stradă de sat proaspăt asfaltată"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-casa-de-cultura",
+    "name": "TEMĂ (foto simbol): Casa de cultură din sat: renovare, activități culturale, evenimente locale",
+    "keywords": "casa de cultura, camin cultural, renovare, cultura, sat, eveniment local, concert, investitie",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-casa-de-cultura-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Casă de cultură renovată într-un sat"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-casa-de-cultura-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Casă de cultură renovată într-un sat"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-teren-sport-scoala",
+    "name": "TEMĂ (foto simbol): Teren de sport la școală: stadion nou, sport pentru copii",
+    "keywords": "teren de sport, stadion scolar, minifotbal, gazon artificial, scoala, sport copii, investitie, inaugurare",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-teren-sport-scoala-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Teren de sport nou lângă o școală de la sat"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-teren-sport-scoala-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Teren de sport nou lângă o școală de la sat"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-biblioteca-sat",
+    "name": "TEMĂ (foto simbol): Biblioteca din sat: cărți, lectură, bibliotecari",
+    "keywords": "biblioteca, carti, lectura, bibliotecar, sat, cultura, biblioteca publica",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-biblioteca-sat-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Bibliotecară care aranjează cărți într-o bibliotecă de sat"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-biblioteca-sat-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Bibliotecară care aranjează cărți într-o bibliotecă de sat"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-vie-iarna",
+    "name": "TEMĂ (foto simbol): Viile iarna: vinificație, crame, podgorii, îngheț",
+    "keywords": "vie, podgorie, iarna, inghet vie, crama, vinuri, viticultori, vinificatie, sector vitivinicol",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-vie-iarna-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Vie pe dealuri, iarna, cu intrarea unei crame"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-vie-iarna-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Vie pe dealuri, iarna, cu intrarea unei crame"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-cutremur-fisuri",
+    "name": "TEMĂ (foto simbol): Fisuri în pereți: cutremur, clădiri avariate, blocuri vechi",
+    "keywords": "cutremur, seism, fisuri, crapaturi, cladiri avariate, bloc vechi, pereti crapati, risc seismic",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-cutremur-fisuri-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Fisuri în tencuiala unui perete dintr-un apartament vechi"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-cutremur-fisuri-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Fisuri în tencuiala unui perete dintr-un apartament vechi"
+      }
+    ]
+  },
+  {
+    "id": "ilustratie-foto-gospodarie-sat",
+    "name": "TEMĂ (foto simbol): Gospodărie de la sat: curte, fântână, lemne de foc, viața la țară",
+    "keywords": "gospodarie, curte, sat, fantana, lemne, viata la tara, batrani, gospodari, subventii",
+    "photos": [
+      {
+        "url": "https://stiriactuale.info/simbol/foto-gospodarie-sat-1.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Curte de gospodărie la sat, iarna, cu fântână și lemne"
+      },
+      {
+        "url": "https://stiriactuale.info/simbol/foto-gospodarie-sat-2.jpg",
+        "credit": "Imagine simbol generată AI",
+        "source": "",
+        "alt": "Imagine simbol generată AI: Curte de gospodărie la sat, iarna, cu fântână și lemne"
+      }
+    ]
   }
 ]
