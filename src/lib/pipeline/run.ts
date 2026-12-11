@@ -1,5 +1,5 @@
 import { chisinauHour, lastRunHour, morningHour } from "@/lib/schedule";
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, notInArray, or, sql } from "drizzle-orm";
 import { getDb } from "./db/client";
 import { articles, candidates, guideChecks, pipelineRuns } from "./db/schema";
 import { collectCandidates } from "./collect";
@@ -128,7 +128,20 @@ export interface PipelineRunSummary {
   skipped?: string;
 }
 
-export async function runPipeline(): Promise<PipelineRunSummary> {
+// Linkurile editorului încă nescrise (în afara celor din rularea curentă).
+export async function editorLinksWaiting(exclude: number[] = []): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ id: candidates.id })
+    .from(candidates)
+    .where(and(eq(candidates.manual, true), isNull(candidates.processedAt), exclude.length ? notInArray(candidates.id, exclude) : undefined))
+    .limit(1);
+  return !!row;
+}
+
+// editorOnly: doar linkurile editorului, fără colectare și fără știri automate — trecerea rapidă
+// de la începutul rulării (2026-12-11: două linkuri urgente au așteptat o jumătate de oră în
+// spatele colectării, al verificărilor și al știrilor automate)
+export async function runPipeline({ editorOnly = false } = {}): Promise<PipelineRunSummary> {
   const db = getDb();
   const [run] = await db.insert(pipelineRuns).values({}).returning({ id: pipelineRuns.id });
 
@@ -156,7 +169,7 @@ export async function runPipeline(): Promise<PipelineRunSummary> {
     // 121 MB pe 27 noiembrie, mai rămâneau 0,66 GB). Rulări întregi: prima, apoi din 4 în 4 ore, ultima.
     const h = chisinauHour();
     const light = Date.now() < Date.parse("2026-12-05T00:00:00Z") && (h - morningHour()) % 4 === 2 && h !== lastRunHour();
-    const autoOn = (await pipelineEnabled()) && !light;
+    const autoOn = !editorOnly && (await pipelineEnabled()) && !light;
     // ghidurile de sezon de dat din nou pe Facebook: o dată pe zi, dimineața, și cu pipeline-ul oprit
     if (h >= morningHour())
       await sendGuideReminders()
@@ -381,8 +394,14 @@ export async function runPipeline(): Promise<PipelineRunSummary> {
     let courtLeft = MAX_COURT_PER_DAY - courtToday;
     const perCourt = new Map<string, number>();
     const courtOf = (c: ScoredCandidate) => c.group.items.find((i) => i.sourceUrl.includes(COURT_HOST))?.sourceName ?? "";
+    const ownIds = groups.flatMap((g) => (g.manual ? g.candidateIds : []));
     for (const c of auto.sort(byAudience)) {
       if (autoTaken >= autoSlots) break;
+      // linkul nou al editorului așteaptă la coadă: restul știrilor automate rămân pentru rularea următoare
+      if (await editorLinksWaiting(ownIds)) {
+        console.log("Link nou de la editor în așteptare: știrile automate rămase trec la rularea următoare");
+        break;
+      }
       if (isCourt(c) && (courtLeft <= 0 || (perCourt.get(courtOf(c)) ?? 0) >= MAX_PER_COURT)) continue;
       if (!hasAudience(c) && pageOnly >= maxPageOnly) continue;
       // între știrile aceleiași rulări nu există „continuare”: e același fapt, din alte surse
