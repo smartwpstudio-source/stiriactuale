@@ -4,7 +4,6 @@ import { articles } from "@/lib/pipeline/db/schema";
 import { articleUrl } from "@/lib/content/url";
 import { absoluteUrl } from "@/lib/seo";
 import { notifyEditor, postToChannel } from "@/lib/telegram";
-import { postToPage } from "@/lib/facebook";
 import { pushBlockedReason, sendPush } from "@/lib/push";
 import { resolveTools } from "@/lib/impact";
 import { countryLabel } from "@/lib/content/geo";
@@ -37,7 +36,7 @@ async function goesToChannel(a: typeof articles.$inferSelect, how: "manual" | "a
 // Tot ce se întâmplă când un articol devine public — același lucru indiferent
 // dacă l-a publicat editorul din /admin sau pipeline-ul automat:
 //  - mesaj privat către editor ("Publicat" / "Publicat automat");
-//  - postare în canalul Telegram și pe pagina de Facebook (o singură dată per articol);
+//  - postare în canalul Telegram (o singură dată per articol);
 // Notificarea push NU pleacă de aici: manual din /admin sau automat din
 // pipeline, după regulile din src/lib/pipeline/auto-push.ts.
 export async function announcePublished(id: number, how: "manual" | "auto"): Promise<void> {
@@ -71,10 +70,8 @@ export async function announcePublished(id: number, how: "manual" | "auto"): Pro
     });
     if (telegramMessageId) await db.update(articles).set({ telegramMessageId }).where(eq(articles.id, id));
   }
-  if (!a.facebookPostId) {
-    const facebookPostId = await postToPage({ title: a.title, lead: a.leadText, url: absoluteUrl(path) });
-    if (facebookPostId) await db.update(articles).set({ facebookPostId }).where(eq(articles.id, id));
-  }
+  // Facebook automat scos (editorul, 2026-12-11): pagina refuza permisiunile și dădea eroare la
+  // fiecare articol; editorul postează pe Facebook de mână (butonul din /admin rămâne)
 }
 
 export async function pushNow(id: number): Promise<string> {
