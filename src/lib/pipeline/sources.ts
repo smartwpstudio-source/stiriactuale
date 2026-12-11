@@ -46,8 +46,6 @@ export const FEEDS: { id: string; name: string; url: string; trusted: boolean; t
   { id: "stiridiaspora", name: "Știri Diaspora", url: "https://www.stiridiaspora.ro/feed/", trusted: false },
   // județele de la Prut și presa națională din România, filtrate cu RO_MD; verificate live 2026-12-09
   // (Ziarul de Iași și Viața liberă din Galați: 403 pentru clienți non-browser)
-  { id: "bzi", name: "BZI (Iași)", url: "https://www.bzi.ro/rss", trusted: false, only: RO_MD },
-  { id: "iasitvlife", name: "Iași TV Life", url: "https://www.iasitvlife.ro/feed", trusted: false, only: RO_MD },
   { id: "newsiasi", name: "News Iași", url: "https://www.newsiasi.ro/feed", trusted: false, only: RO_MD },
   { id: "vremeanoua", name: "Vremea Nouă (Vaslui)", url: "https://www.vremeanoua.ro/feed/", trusted: false, only: RO_MD },
   { id: "monitorulbt", name: "Monitorul de Botoșani", url: "https://www.monitorulbt.ro/feed/", trusted: false, only: RO_MD },

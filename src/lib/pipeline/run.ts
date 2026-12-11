@@ -51,7 +51,6 @@ const SECTION_CONFIG: Record<Section, { minScore: number; cap: number }> = {
 const WINDOW_HOURS = 6;
 const MAX_GROUPS_TO_CLASSIFY = 40;
 const PUBLISH_CONCURRENCY = 4;
-const FEED_ALERT_MIN = 3; // feed-uri căzute deodată, din 14
 // Fereastra de publicare automată, ora Chișinăului: de la mesajul de dimineață
 // (07:00 / 08:00 în zilele libere) până la 21:59 (20:59 în zilele libere), apoi pauză (src/lib/schedule.ts).
 
@@ -753,15 +752,9 @@ function resolve(classifications: ({ sameAs?: number } | null)[], i: number): nu
 
 async function finish(runId: number, summary: PipelineRunSummary) {
   summary.costUsd = Math.round(spentUsd() * 1000) / 1000;
-  // Un feed lent o dată (timeout) nu e o problemă — colectarea revine la 30 de
-  // minute. Alertă doar când pică colectarea sau mai multe surse deodată.
-  // Cele 9 ambasade stau pe același server mfa.gov.md — contează ca o singură sursă.
-  const downSources = new Set(summary.failedFeeds.map((f) => f.split(":")[0].replace(/^ambasada-.*/, "ambasada")));
-  const feedsDown = downSources.size >= FEED_ALERT_MIN || summary.failedFeeds.some((f) => f.startsWith("colectare:"));
-  const problems = [
-    ...(feedsDown ? summary.failedFeeds.map((f) => `Feed: ${f}`) : []),
-    ...summary.failedArticles.map((a) => `Articol: ${a}`),
-  ];
+  // Sursele căzute nu mai merg pe Telegram (editorul, 2026-12-11: aceeași listă la fiecare
+  // rulare, fără ca el să poată face ceva) — rămân doar în jurnalul rulării
+  const problems = summary.failedArticles.map((a) => `Articol: ${a}`);
   if (problems.length) await alertEditor(problems.join("\n"));
   await getDb()
     .update(pipelineRuns)
