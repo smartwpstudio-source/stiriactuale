@@ -227,7 +227,12 @@ const isCard = (p: Place) => p.id.startsWith("card-") || p.id.startsWith("ilustr
 // pentru Italia a luat foc” primise cardul desenat „Incendii · Pompierii au intervenit”).
 // Țara o dă clasificarea; fără card al țării sau cu pozele folosite recent -> chooseCard.
 export function diasporaCard(country: string | undefined, all: Place[], recent: string[]) {
-  const photo = country ? pickRotated(all.find((p) => p.id === `card-diaspora-${country}`)?.photos ?? [], recent) : null;
+  // cardul țării se repetă mai bine decât să cadă pe „Știri din Moldova” (editorul, 2026-12-13:
+  // badantele din Italia, cu ambele carduri Italia folosite de curând, au primit cardul Moldovei)
+  const byId = (id: string) => all.find((p) => p.id === id)?.photos ?? [];
+  // fără card al țării: cardul general Diaspora, niciodată cel al Moldovei
+  const photos = (country && byId(`card-diaspora-${country}`).length ? byId(`card-diaspora-${country}`) : byId("card-diaspora"));
+  const photo = pickRotated(photos, recent) ?? photos.find((p) => p.url !== recent[0]) ?? photos[0];
   return photo && { url: photo.url, resourceId: null, credit: photo.credit, alt: photo.alt };
 }
 

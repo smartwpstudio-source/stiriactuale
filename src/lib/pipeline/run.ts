@@ -539,8 +539,14 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
             (label ? null : await findArticleImage(generated.stock_query, generated.image_prompt, generated.slug, usedImageIds, subject)) ??
             // nicio poză n-a trecut verificarea (image.ts): cardul temei, nu articol fără imagine
             fallbackCard(c.classification.topics, c.classification.section, places, recentImages, subject) ??
-            // fără temă potrivită: steagul Moldovei, care nu sugerează nimic fals
-            (await flagCardImage(["md"], "Știri din Moldova", generated.slug, generated.card_tema).catch(() => null));
+            // fără temă potrivită: steagul Moldovei, care nu sugerează nimic fals — dar doar la știrile
+            // din Moldova; cele din lume primesc steagurile țărilor lor (editorul, 2026-12-13)
+            (c.classification.section === "international" && tari.some((t) => t !== "md")
+              ? await flagCardImage(tari.filter((t) => t !== "md"), label || "Știri externe", generated.slug, generated.card_tema).catch(() => null)
+              : null) ??
+            (c.classification.section === "diaspora" || c.classification.section === "international"
+              ? null
+              : await flagCardImage(["md"], "Știri din Moldova", generated.slug, generated.card_tema).catch(() => null));
         // pozele din text: ale editorului (deja în R2), altfel cele din corpul surselor,
         // copiate în R2 (fără poza de titlu luată din comunicat); o poză care nu se
         // descarcă e sărită, articolul nu
