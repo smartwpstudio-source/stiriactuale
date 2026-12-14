@@ -10,7 +10,8 @@ import { getDb } from "../../src/lib/pipeline/db/client";
 import { articles } from "../../src/lib/pipeline/db/schema";
 import { HAIKU_MODEL, structured } from "../../src/lib/pipeline/llm";
 import { SCHEMA } from "../../src/lib/pipeline/generate";
-import { countryName, flagCardImage } from "../../src/lib/pipeline/flag-card";
+import { countryName, flagCardImage, raionCardImage } from "../../src/lib/pipeline/flag-card";
+import { RAION_NAMES } from "../../src/lib/content/geo";
 import { copyToBlob, findArticleImage } from "../../src/lib/pipeline/image";
 import { chooseCard, loadPlaces } from "../../src/lib/pipeline/places";
 import { slugify } from "../../src/lib/pipeline/video-article";
@@ -88,6 +89,20 @@ export const mentioned = (code: string, text: string) =>
         .where(eq(articles.id, r.id));
       console.log(`${r.slug} -> ${cardOnly ? "card" : `international/${slug}`}: ${img.alt}`);
     }
+    console.log((await requestRevalidate({ all: true })) ? "site reîmprospătat" : "reîmprospătarea a eșuat");
+    process.exit(0);
+  }
+
+  // „--raion slug raion”: articolul mutat în raionul faptei, cu cardul acestui raion (editorul,
+  // 2026-12-14: Briceni pus la Edineț după sediul instanței)
+  if (process.argv.includes("--raion")) {
+    const [slug, raion] = process.argv.slice(process.argv.indexOf("--raion") + 1);
+    if (!(raion in RAION_NAMES)) throw new Error(`raion necunoscut: ${raion}`);
+    const [r] = await db.select({ id: articles.id, alt: articles.imageAltText }).from(articles).where(eq(articles.slug, slug));
+    if (!r) throw new Error(`articol negăsit: ${slug}`);
+    const img = await raionCardImage(raion, /judec/i.test(r.alt ?? ""), loadPlaces(), slug);
+    await db.update(articles).set({ locality: raion, imageUrl: img.url, imageResourceId: null, imageCredit: img.credit, imageAltText: img.alt ?? null, updatedAt: new Date() }).where(eq(articles.id, r.id));
+    console.log(`${slug} -> ${raion}: ${img.alt}`);
     console.log((await requestRevalidate({ all: true })) ? "site reîmprospătat" : "reîmprospătarea a eșuat");
     process.exit(0);
   }
