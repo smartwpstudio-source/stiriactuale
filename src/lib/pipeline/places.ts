@@ -88,7 +88,9 @@ export async function onlyLive(places: Place[]): Promise<Place[]> {
   };
   const live = (url: string) => {
     if (!url.startsWith("https://stiriactuale.info/simbol/")) return Promise.resolve(true);
-    if (!ok.has(url)) ok.set(url, head(url));
+    // miniatura, nu poza mare: listele o folosesc, iar fără ea cardul din listă rămâne gol
+    // (editorul, 2026-12-14: bradul cu foto-brad-oras-1.jpg live, dar fără mini/384)
+    if (!ok.has(url)) ok.set(url, head(url.replace("/simbol/", "/simbol/mini/384/").replace(/\.\w+$/, ".webp")));
     return ok.get(url)!;
   };
   const checked = await Promise.all(
