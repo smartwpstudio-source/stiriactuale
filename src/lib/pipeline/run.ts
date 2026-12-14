@@ -104,6 +104,11 @@ const SMALL_PLACE = new RegExp(
     .map(([, name]) => stripDiacritics(name).toLowerCase())
     .join("|")})\\b`,
 );
+// „Briceni: Pieton lovit…” -> briceni; doar când prefixul e chiar numele unui raion
+export function raionFromTitle(title: string): string | undefined {
+  const prefix = stripDiacritics(title.split(":")[0] ?? "").toLowerCase().replace(/^(raionul|orasul|municipiul)\s+/, "").trim();
+  return Object.entries(RAION_NAMES).find(([, name]) => stripDiacritics(name).toLowerCase() === prefix)?.[0];
+}
 const MONEY = /\b(benzina|motorina|carburant|scump|ieftin|pret|preturi|tarif|factur|pensi|salari|compensat|ajutor|indemniz|impozit|tva|gaz|curent)/;
 export function reviewRank(title: string): number {
   const t = stripDiacritics(title).toLowerCase();
@@ -487,6 +492,13 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
         // comunicatul ei), poza reală a locului din arhivă, apoi stock ales
         // după subiect / generată
         const subject = `${generated.titlu}. ${generated.lead}`;
+        // raionul din titlu („Briceni: …”) bate raionul instanței ales la clasificare (editorul,
+        // 2026-12-14: fapta din Briceni, judecată la Judecătoria Edineț, ajunsese la Edineț)
+        const titlePlace = c.classification.section === "regiuni" ? raionFromTitle(generated.titlu) : undefined;
+        if (titlePlace && titlePlace !== c.classification.locality) {
+          console.log(`Raion după titlu: ${c.classification.locality} -> ${titlePlace}`);
+          c.classification.locality = titlePlace;
+        }
         // poza încărcată de editor bate orice altceva
         const editor = c.group.photo && { url: c.group.photo.url, resourceId: null, credit: c.group.photo.credit ?? undefined, alt: c.group.photo.alt ?? undefined };
         // poza unui comunicat se folosește o singură dată (altfel două știri despre
