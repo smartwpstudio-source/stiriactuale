@@ -18,6 +18,18 @@ import { CaloriesCalculator } from "./calories";
 import { RadiatorsCalculator } from "./radiators";
 import { FirewoodCalculator } from "./firewood";
 import { DepositCalculator } from "./deposit";
+import { ParcelsCalculator } from "./parcels";
+import { SprayCalculator } from "./spray";
+import { WoodStereCalculator } from "./wood-stere";
+import { WineCalculator } from "./wine";
+import { HeatAidCalculator } from "./heat-aid";
+import { PensionIndexCalculator } from "./pension-index";
+import { RentTaxCalculator } from "./rent-tax";
+import { CnasVoluntaryCalculator } from "./cnas-voluntary";
+import { IdFeesCalculator } from "./id-fees";
+import { PropertyDealCalculator } from "./property-deal";
+import { RefinanceCalculator } from "./refinance";
+import { SolarCalculator } from "./solar";
 import { OvertimeCalculator } from "./overtime";
 import { WorkdaysCalculator } from "./workdays";
 import { TripCalculator } from "./trip";
@@ -97,6 +109,72 @@ const LOT4_SOURCES: Record<string, Source[]> = {
   ],
 };
 
+// Sursele calculatoarelor din lotul 5 (verificate la 15.12.2026)
+const LOT5_SOURCES: Record<string, Source[]> = {
+  "refinantare-credit": [
+    { name: "Banca Națională — rambursarea anticipată a creditului de consum", url: "https://www.bnm.md/en/node/67726" },
+    { name: "Banca Națională — La ce să fim atenți când luăm un credit", url: "https://www.bnm.md/ro/content/la-ce-sa-fim-atenti-cand-luam-un-credit" },
+  ],
+  "panouri-solare": [
+    { name: "PVGIS (Comisia Europeană, JRC) — producția fotovoltaică, Chișinău", url: "https://re.jrc.ec.europa.eu/pvg_tools/en/" },
+    { name: "Legea nr. 10/2016, art. 39² (net billing), text consolidat (PDF)", url: "https://premierenergy.md/wp-content/uploads/2025/06/Legea_10.pdf" },
+    { name: "CNED — programul „Casa verde”: condiții de finanțare (PDF)", url: "https://cned.gov.md/sites/default/files/document/attachments/20260311_produs_finantare_casa_verde_curat_2.pdf" },
+  ],
+  "compensatie-incalzire": [
+    { name: "Guvernul — HG nr. 672/2026 privind compensațiile la energie, nota informativă (PDF)", url: "https://gov.md/sites/default/files/media/documents/sedinte-de-guvern/2026-12/NU-1132-MMPS-2026.pdf" },
+    { name: "Guvernul — comunicatul despre mecanismul compensațiilor pentru sezonul rece 2026–2027", url: "https://gov.md/ro/comunicate-de-presa/guvernul-aprobat-mecanismul-de-acordare-compensatiilor-la-energie-pentru" },
+  ],
+  "indexare-pensie": [
+    { name: "Guvernul — nota informativă la indexarea pensiilor de la 1 aprilie 2026 (PDF)", url: "https://www.gov.md/sites/default/files/media/documents/sedinte-de-guvern/2026-03/NU-221-MMPS-2026.pdf" },
+    { name: "CNAS — pensii", url: "https://cnas.gov.md/" },
+  ],
+  "impozit-chirie": [
+    { name: "SFS — Care sunt obligațiile mele dacă dau în chirie un apartament", url: "https://sfs.md/en/initiation/care-sunt-obligatiile-mele-daca-dau-in-chirie-apartament" },
+    { name: "Monitorul Fiscal FISC.md — impozitul pe venit din locațiunea bunurilor imobile", url: "https://monitorul.fisc.md/cu-cat-au-crescut-incasarile-la-impozitul-pe-venit-de-la-persoanele-fizice-care-transmit-in-locatiune-bunuri-imobile/" },
+  ],
+  "contributii-voluntare-cnas": [
+    { name: "Monitorul Fiscal FISC.md — contribuțiile în sumă fixă pentru anul 2026", url: "https://monitorul.fisc.md/contributiile-de-asigurari-sociale-de-stat-obligatorii-in-suma-fixa-pentru-anul-2026/" },
+    { name: "Guvernul — proiectul bugetului asigurărilor sociale de stat pe 2027", url: "https://gov.md/ro/comunicate-de-presa/proiectul-bugetului-asigurarilor-sociale-de-stat-pentru-anul-2027-aprobat-de" },
+  ],
+  "taxe-pasaport-buletin": [
+    { name: "ASP — Pașaportul: tarife și termene", url: "https://www.asp.gov.md/ro/servicii/persoane-fizice/acte-identitate/pasaport/155" },
+    { name: "ASP — Cartea de identitate: tarife și termene", url: "https://www.asp.gov.md/ro/servicii/persoane-fizice/acte-identitate/cartea-id/151" },
+  ],
+  "cost-vanzare-locuinta": [
+    { name: "IP Cadastrul Bunurilor Imobile — tarife", url: "https://ipcbi.gov.md/ro/tarife" },
+    { name: "SFS — ghidul privind creșterea de capital (PDF)", url: "https://monitorul.fisc.md/upload/userfiles/files/ghid-crestere-de-capital-actualizat-67f7b590c4a8d0_94096912%20(1).pdf" },
+    { name: "Programul „Prima casă” — taxa de stat 0,1%", url: "https://primacasa.gov.md/" },
+  ],
+  "steri-lemne": [
+    { name: "LWF Bayern — Merkblatt 20: Scheitholz (ster, lemn plin, lemne aruncate)", url: "https://lwf.bayern.de/mam/cms04/service/dateien/mb20_scheitholz_2025_rz_web_bf.pdf" },
+    { name: "Moldsilva — prețul lemnului de foc, în lei pe metru ster", url: "https://moldsilva.gov.md/public/files/balti/Pretul_lemnului_de_foc_26-05-2017.pdf" },
+  ],
+  "vin-rachiu": [
+    { name: "OIV — Compendium of International Methods of Analysis (alcoolul probabil, 16,83 g/l)", url: "https://www.oiv.int/public/medias/7907/oiv-vol1-compendium-of-international-methods-of-analysis.pdf" },
+    { name: "AWRI — conversia zahăr–alcool", url: "https://www.awri.com.au/wp-content/uploads/2018/04/s1809.pdf" },
+    { name: "DLR Rheinland-Pfalz — tabelele °Oechsle și randamentul în alcool", url: "https://www.weinbau.rlp.de/Internet/global/Themen.nsf/543c72e9d768da11c1257e660039c4d8/7bd12f33f1cedb91c1258d08003bc4a8/$FILE/kis250917_10_Anlage_Alkoholausbeute.pdf" },
+  ],
+  "stropit-doze": [
+    { name: "Agrobiznes — catalogul produselor de protecție a plantelor 2026 (doze și volume de soluție pe etichetă)", url: "https://agrobiznes.md/wp-content/uploads/2026/01/Catalog-2026-RO_spread_compressed.pdf" },
+    { name: "UC IPM — Bordeaux mixture (zeama bordeleză)", url: "https://ipm.ucanr.edu/agriculture/bordeaux-mixture" },
+  ],
+  "colete-strainatate": [
+    { name: "Serviciul Vamal — Noi reguli de taxare începând cu 1 noiembrie 2026 (26.10.2026)", url: "https://customs.gov.md/ro/articles/noi-reguli-de-taxare-incepand-cu-1-noiembrie-2026-4160-ro" },
+    { name: "Serviciul Vamal — Trimiterile poștale internaționale", url: "https://customs.gov.md/en/articles/trimiterile-postale-internationale" },
+  ],
+};
+
+const LOT5_BODIES: Record<string, (lang: Lang) => React.ReactNode> = {
+  "compensatie-incalzire": (lang) => <HeatAidCalculator lang={lang} />,
+  "indexare-pensie": (lang) => <PensionIndexCalculator lang={lang} />,
+  "impozit-chirie": (lang) => <RentTaxCalculator lang={lang} />,
+  "contributii-voluntare-cnas": (lang) => <CnasVoluntaryCalculator lang={lang} />,
+  "taxe-pasaport-buletin": (lang) => <IdFeesCalculator lang={lang} />,
+  "cost-vanzare-locuinta": (lang) => <PropertyDealCalculator lang={lang} />,
+  "refinantare-credit": (lang) => <RefinanceCalculator lang={lang} />,
+  "panouri-solare": (lang) => <SolarCalculator lang={lang} />,
+};
+
 const NOTE_KEY: Partial<Record<string, NoteKey>> = {
   "taxa-drum": "taxa_drum",
   "concediu-odihna": "concediu_odihna",
@@ -120,6 +198,22 @@ export async function loadCalculator(slug: string, lang: Lang = "ro") {
     const bnm = await getBnmRates();
     body = bnm ? <CurrencyConverter rates={bnm.rates} lang={lang} /> : <p className="text-sub">{t.currency.unavailable}</p>;
     if (bnm) sources = [{ name: t.currency.source(bnm.date), url: "https://www.bnm.md/ro/content/ratele-de-schimb" }];
+  } else if (slug === "colete-strainatate") {
+    const bnm = await getBnmRates();
+    body = bnm ? <ParcelsCalculator rates={bnm.rates} lang={lang} /> : <p className="text-sub">{t.currency.unavailable}</p>;
+    sources = [...LOT5_SOURCES[slug], ...(bnm ? [{ name: t.currency.source(bnm.date), url: "https://www.bnm.md/ro/content/ratele-de-schimb" }] : [])];
+  } else if (slug === "stropit-doze") {
+    body = <SprayCalculator lang={lang} />;
+    sources = LOT5_SOURCES[slug];
+  } else if (slug === "steri-lemne") {
+    body = <WoodStereCalculator lang={lang} />;
+    sources = LOT5_SOURCES[slug];
+  } else if (slug === "vin-rachiu") {
+    body = <WineCalculator lang={lang} />;
+    sources = LOT5_SOURCES[slug];
+  } else if (LOT5_BODIES[slug]) {
+    body = LOT5_BODIES[slug](lang);
+    sources = LOT5_SOURCES[slug];
   } else if (slug === "rata-credit") {
     body = <LoanCalculator lang={lang} />;
   } else if (slug === "regula-90-180") {

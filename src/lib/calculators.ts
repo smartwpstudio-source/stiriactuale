@@ -127,6 +127,18 @@ export const CALCULATORS = [
   { slug: "penalitati-intarziere", title: "Penalități de întârziere", description: "Cât datorezi pentru o plată întârziată: dobânda de întârziere din Codul civil, penalitatea din contract sau majorarea de întârziere la impozite, după zilele de întârziere.", needs: null, guide: "cum-eviti-datoriile-microcredite-dae-restante", see: ["rata-credit", "tva"] },
   { slug: "materiale-renovare", title: "Materiale pentru renovare", description: "Câtă vopsea, câte plăci de gresie sau faianță, câte role de tapet și câte pachete de parchet sau laminat îți trebuie, cu rezervă, după dimensiunile camerei.", needs: null, guide: "casa-si-blocul-intretinere-siguranta-drepturi", see: ["putere-calorifere"] },
   { slug: "rca-carte-verde", title: "RCA și Carte Verde, estimativ", description: "Prima de referință a Băncii Naționale pentru RCA internă, după vehicul, localitate și șofer, și pentru Cartea Verde, după zonă, vehicul și durată.", needs: null, guide: "rca-si-cartea-verde-ce-acopera-si-cum-le-cumperi", see: ["amenzi-rutiere", "taxa-drum", "regula-90-180"] },
+  { slug: "colete-strainatate", title: "Taxe pentru coletele din străinătate", description: "Cât TVA plătești pentru un colet din Temu, Shein, AliExpress, Amazon sau alt magazin online, după regulile de la 1 noiembrie 2026, și când se adaugă taxe vamale — inclusiv pentru coletele de la rude.", needs: null, guide: "colete-din-strainatate-tva-20-din-1-noiembrie", see: ["convertor-valutar", "tva"] },
+  { slug: "stropit-doze", title: "Stropitul: cât produs pui în vas", description: "Câți ml sau grame de produs pui în stropitoarea de 10, 16 sau 200 de litri, când doza de pe etichetă e dată pe hectar, în procente sau la 10 litri de apă, și pentru câtă suprafață ajunge soluția.", needs: null, guide: "via-de-vie-pe-tot-anul-lucrari-si-stropiri" },
+  { slug: "steri-lemne", title: "Câți steri de lemne ai primit", description: "Verifici livrarea de lemne: câți steri sunt în stivă sau în remorca cu lemne aruncate, cât lemn plin conțin și cât ai plătit în plus, dacă ai primit mai puțin decât ai cumpărat.", needs: null, guide: "pregatirea-gospodariei-de-iarna-beci-conserve-pomi", see: ["lemne-peleti", "cost-incalzire"] },
+  { slug: "vin-rachiu", title: "Vinul și rachiul de casă: zahăr și diluare", description: "Câte grade iese vinul din zahărul din must (°Brix, °Oechsle sau g/l), cât zahăr adaugi pentru tăria dorită și cu câtă apă diluezi rachiul până la 40 de grade.", needs: null, guide: "vinul-de-casa-pas-cu-pas-si-in-siguranta" },
+  { slug: "compensatie-incalzire", title: "Compensația la încălzire (Ajutor la contor)", description: "Câtă compensație poți primi iarna 2026–2027 la gaz, termoficare, energie electrică sau lemne, după venitul și mărimea familiei — după formula Guvernului.", needs: null, guide: "compensatii-incalzire-cine-are-dreptul-si-cum-le-ceri", see: ["cost-incalzire", "factura-gaz"] },
+  { slug: "indexare-pensie", title: "Indexarea pensiei de la 1 aprilie", description: "Cu cât îți crește pensia la 1 aprilie 2027: coeficientul estimat din proiectul bugetului, pe care îl poți schimba când Guvernul îl aprobă pe cel final.", needs: null, guide: "ce-este-indexarea-pensiilor", see: ["varsta-pensionare"] },
+  { slug: "impozit-chirie", title: "Impozitul pe chirie", description: "Cât impozit plătești când dai în chirie un apartament sau o casă: 7% pe lună dacă chiriașul e persoană fizică, 12% reținuți de firmă — și ce trebuie să faci ca să fie legal.", needs: null, guide: "drepturile-chiriasului-contractul-de-inchiriere-in-moldova", see: ["impozit-imobil"] },
+  { slug: "contributii-voluntare-cnas", title: "Contribuții voluntare la CNAS: cât costă stagiul", description: "Cât costă un an sau o lună de stagiu prin contractul individual cu CNAS — pentru cei care lucrează peste hotare sau fără venituri oficiale și vor să aibă pensie.", needs: null, guide: "pensie-moldoveni-care-au-lucrat-in-strainatate", see: ["varsta-pensionare", "indexare-pensie"] },
+  { slug: "taxe-pasaport-buletin", title: "Cât costă pașaportul și buletinul", description: "Prețul pașaportului și al buletinului în Moldova, după termen — 20, 10, 5 zile, o zi sau în aceeași zi — pentru adulți și copii, după tarifele ASP noi din 15 octombrie 2026.", needs: null, guide: "cat-costa-actele-de-identitate-pasaport-buletin" },
+  { slug: "cost-vanzare-locuinta", title: "Cât costă vânzarea sau cumpărarea unei locuințe", description: "Notarul, taxa de stat, înregistrarea la Cadastru și impozitul vânzătorului pe câștigul din vânzarea unui apartament sau a unei case în Moldova — cât plătește fiecare parte.", needs: null, guide: "cumpararea-unui-apartament-ce-verifici-la-cadastru-si-pasii-la-notar", see: ["impozit-imobil", "rata-credit"] },
+  { slug: "refinantare-credit", title: "Refinanțarea creditului: merită sau nu", description: "Compari creditul de acum cu unul nou: rata lunară, dobânda rămasă, compensația la vechea bancă pentru rambursarea anticipată și comisioanele — și vezi cât economisești.", needs: null, guide: "cum-compari-doua-credite-dae-cost-total", see: ["rata-credit"] },
+  { slug: "panouri-solare", title: "Panourile solare: în cât timp se amortizează", description: "Câtă energie produc panourile solare pe casă în Moldova, cât economisești pe an și în câți ani se întorc banii pe instalație — cu net billing.", needs: null, guide: "panourile-solare-pentru-casa-prosumator-costuri-pasi", see: ["factura-curent"] },
 ] as const;
 
 export type CalculatorSlug = (typeof CALCULATORS)[number]["slug"];
@@ -1086,4 +1098,234 @@ export function greenCard(zone: GreenZone, v: GreenVehicle, term: GreenTerm) {
   const year = round(z.baza * RCA.externa.k1[zone][v]);
   const premium = round(year * z.termen[i]);
   return { premium, trailer: round(premium * RCA.externa.remorca) };
+}
+
+// ── Lotul 5 (2026-12-15): calculatoare adaptate după finrate.ro și propunerile redacției ──
+
+// Coletele din străinătate (Legea nr. 247/2026, de la 1 noiembrie 2026; Serviciul Vamal,
+// customs.gov.md, 26.10.2026): comenzile din magazinele online plătesc TVA 20% din prețul mărfii
+// (fără livrare, dacă e separată pe factură), oricât de mic; peste 150 € pe colet — și taxe vamale
+// și accize, după codul mărfii (nu le putem calcula, le semnalăm). Cadourile de la persoane fizice
+// de până la 150 € — fără taxe (Codul vamal, art. 221 alin. (2)). Alcool, tutun, parfumuri —
+// taxate integral, oricare ar fi valoarea.
+export const PARCELS = { verificat: "2026-12-15", tva_pct: 20, prag_eur: 150 } as const;
+export type ParcelKind = "magazin" | "cadou";
+
+export function parcelTax(valueEur: number, kind: ParcelKind, excise: boolean) {
+  const over = valueEur > PARCELS.prag_eur;
+  if (kind === "cadou" && !over && !excise) return { free: true, vatEur: 0, duties: false, atLeast: false };
+  const duties = over || excise;
+  // peste prag, TVA se calculează din valoare + taxa vamală: suma de aici e un minim
+  return { free: false, vatEur: round((valueEur * PARCELS.tva_pct) / 100), duties, atLeast: duties };
+}
+
+// Stropitul: cât produs pui în vas, după cum e scrisă doza pe etichetă — pe hectar (cu
+// volumul de soluție la hectar), în procente (0,2% = 20 ml la 10 l) sau direct la 10 litri.
+// Doar aritmetică: doza o ia omul de pe eticheta produsului omologat.
+export type SprayMode = "hectar" | "procent" | "zece";
+export function sprayMix(o: { mode: SprayMode; dose: number; solutionLHa: number; tankL: number; areaM2: number }) {
+  const perL =
+    o.mode === "hectar" ? (o.solutionLHa > 0 ? (o.dose * 1000) / o.solutionLHa : NaN) : o.mode === "procent" ? o.dose * 10 : o.dose / 10; // ml (sau g) la litru de soluție
+  if (!Number.isFinite(perL) || o.tankL <= 0) return null;
+  const perTank = perL * o.tankL;
+  // suprafața acoperită de un vas: doar când știm volumul de soluție la hectar
+  const tankM2 = o.solutionLHa > 0 ? (o.tankL / o.solutionLHa) * 10000 : null;
+  const solutionL = o.solutionLHa > 0 && o.areaM2 > 0 ? (o.solutionLHa * o.areaM2) / 10000 : null;
+  return {
+    perL: round(perL),
+    perTank: round(perTank),
+    tankM2: tankM2 === null ? null : Math.round(tankM2),
+    solutionL: solutionL === null ? null : round(solutionL),
+    tanks: solutionL === null ? null : Math.ceil(solutionL / o.tankL - 1e-9),
+    productTotal: solutionL === null ? null : round(perL * solutionL),
+  };
+}
+
+// Câți steri de lemne ai primit: stiva măsurată e direct în steri; lemnele scurte (25–50 cm)
+// aruncate grămadă ocupă ~1,5 m³ pentru un ster stivuit (LWF Bayern, Merkblatt 20; TFZ: 1,48).
+// Lemnul plin dintr-un ster: ~0,6–0,7 m³ (LWF; normele românești: 0,62 la esență tare).
+export const WOOD_STACK = { verificat: "2026-12-15", vrac_m3_per_ster: 1.5, lemn_plin_per_ster: 0.65 } as const;
+export type WoodLayout = "stiva" | "gramada";
+export function woodStere(o: { layout: WoodLayout; lengthM: number; widthM: number; heightM: number; paidSteri: number; priceLei: number }) {
+  const volume = o.lengthM * o.widthM * o.heightM;
+  if (!(volume > 0)) return null;
+  const steri = o.layout === "stiva" ? volume : volume / WOOD_STACK.vrac_m3_per_ster;
+  const diff = o.paidSteri > 0 ? steri - o.paidSteri : null;
+  return {
+    volume: round(volume),
+    steri: round(steri),
+    solid: round(steri * WOOD_STACK.lemn_plin_per_ster),
+    diff: diff === null ? null : round(diff),
+    diffPct: diff === null ? null : Math.round((diff / o.paidSteri) * 100),
+    diffLei: diff === null || !(o.priceLei > 0) ? null : round(diff * o.priceLei),
+  };
+}
+
+// Vinul și rachiul de casă. Alcoolul probabil: 16,83 g/l de zahăr pentru 1% vol (OIV, OENO
+// 466-2012); din °Brix ≈ 0,59 × °Brix; din °Oechsle zahărul ≈ 2,63 × °Oe − 22 g/l (DLR
+// Rheinland-Pfalz). Zahărul adăugat: ~17 g/l pentru 1% vol la vinul alb, ~18 g/l la roșu (pierderi
+// pe tescovină). Diluarea: apa = V × (C₀/C₁ − 1); amestecul se contractă, așa că în realitate
+// trebuie cu 2–3% mai multă apă (verifici cu alcoolmetrul, la 20 °C).
+export const WINE = { verificat: "2026-12-15", zahar_g_l_per_grad: 16.83, brix_factor: 0.59, adaos_alb: 17, adaos_rosu: 18 } as const;
+export type MustUnit = "gl" | "brix" | "oechsle";
+export function wineSugar(o: { unit: MustUnit; reading: number; volumeL: number; targetPct: number; red: boolean }) {
+  const sugar = o.unit === "gl" ? o.reading : o.unit === "brix" ? (o.reading * WINE.brix_factor) * WINE.zahar_g_l_per_grad : 2.63 * o.reading - 22;
+  if (!(sugar > 0)) return null;
+  const potential = sugar / WINE.zahar_g_l_per_grad;
+  const missing = Math.max(0, o.targetPct - potential);
+  const addGL = missing * (o.red ? WINE.adaos_rosu : WINE.adaos_alb);
+  return { sugar: Math.round(sugar), potential: round(potential), addGL: Math.round(addGL), addKg: round((addGL * o.volumeL) / 1000) };
+}
+export function spiritDilution(volumeL: number, fromPct: number, toPct: number) {
+  if (!(volumeL > 0) || !(toPct > 0) || fromPct <= toPct) return null;
+  const water = volumeL * (fromPct / toPct - 1);
+  return { water: round(water), waterReal: round(water * 1.025), total: round(volumeL * (fromPct / toPct)) };
+}
+
+// Compensația la energie („Ajutor la contor”), sezonul nov. 2026 – mar. 2027: HG nr. 672 din
+// 02.12.2026 (MO nr. 614-620), după Regulamentul aprobat prin HG nr. 816/2024. VGL = venitul global
+// lunar al gospodăriei, MCF = minimul de cheltuieli (solicitant + câte unul pentru ceilalți membri),
+// CEPRA = costul energiei în perioada rece, după numărul de membri (1…5+).
+export const HEAT_AID = {
+  verificat: "2026-12-15",
+  mcf: { urban: { primul: 5918.42, altul: 4142.9 }, rural: { primul: 4693.16, altul: 3285.21 } },
+  cepra: { gaz: [4160, 4530, 4890, 5260, 5640], termica: [3380, 3870, 4360, 4840, 5330], electrica: [2750, 2980, 3220, 3450, 3670], solid: [2100, 2370, 2630, 2900, 3170] },
+  pc: { gaz: 0.4, termica: 0.45, electrica: 0.2, solid: 0.2 },
+  max: { gaz: 1000, termica: 1000, electrica: 800, solid: 800 },
+  prag_max: 0.8, // VGL/MCF ≤ 80% → suma maximă
+  minim_calcul: 250, // sub 250 lei nu se plătește
+  minim_plata: 500, // 250–499 lei se ridică la 500
+} as const;
+export type HeatSource = keyof typeof HEAT_AID.pc;
+export type HeatArea = keyof typeof HEAT_AID.mcf;
+
+export function heatAid(source: HeatSource, area: HeatArea, members: number, incomeMonth: number) {
+  const n = Math.max(1, Math.round(members));
+  const mcf = HEAT_AID.mcf[area].primul + (n - 1) * HEAT_AID.mcf[area].altul;
+  const cepra = HEAT_AID.cepra[source][Math.min(n, 5) - 1];
+  const pc = HEAT_AID.pc[source];
+  const max = HEAT_AID.max[source];
+  const ratio = incomeMonth / mcf;
+  let raw: number;
+  let estimate = false;
+  if (incomeMonth <= mcf && source === "solid") raw = 800;
+  else if (ratio <= HEAT_AID.prag_max) raw = max;
+  else if (incomeMonth <= mcf) raw = cepra * pc * (2 - ratio);
+  else {
+    // ponytail: R = cheltuieli ÷ venitul disponibil (VGL − MCF), după textul din 2023 al pct. 33
+    // din HG 816/2024; textul consolidat nu l-am putut citi, așa că rezultatul e marcat estimativ.
+    estimate = true;
+    const r = cepra / (incomeMonth - mcf);
+    raw = r >= 1 ? cepra * pc : r >= 0.2 ? cepra * pc * r : 0;
+  }
+  let amount = Math.min(raw, max);
+  if (amount < HEAT_AID.minim_calcul) amount = 0;
+  else if (amount < HEAT_AID.minim_plata) amount = HEAT_AID.minim_plata;
+  amount = Math.round(amount / 10) * 10;
+  return { mcf: round(mcf), cepra, ratioPct: Math.round(ratio * 100), amount, season: amount * 5, estimate };
+}
+
+// Indexarea pensiei la 1 aprilie (Legea nr. 156/1998, art. 13 și 13¹): coeficientul = inflația
+// decembrie/decembrie a anului trecut; plus o sumă fixă = pensia medie × 50% din creșterea reală a
+// PIB. 2026: 6,84% + 51,33 lei. 2027: proiectul bugetului BASS presupune 8,2% și suspendă suma fixă;
+// coeficientul îl aprobă Guvernul în martie, după inflația din decembrie (BNS, mijlocul lui ianuarie).
+export const PENSION_INDEX = { verificat: "2026-12-15", coef_2027_estimat: 8.2, suma_fixa_2027: 0, minima_2026: 3264.66, minima_40ani_2026: 3525.72 } as const;
+export function pensionIndex(pension: number, coefPct: number, fixed: number) {
+  const plus = (pension * coefPct) / 100 + fixed;
+  return { plus: round(plus), next: round(pension + plus), minNext: round(PENSION_INDEX.minima_2026 * (1 + coefPct / 100)) };
+}
+
+// Impozitul pe chirie (Codul fiscal, art. 90¹ alin. (3) și (3⁴); SFS): când chiriașul e o persoană
+// fizică, proprietarul rezident plătește singur 7% din chiria lunară, până la 25 ale lunii, și
+// înregistrează contractul la SFS în 7 zile. Când chiriașul e o firmă sau un întreprinzător,
+// acesta reține 12% la plată. Proprietarul nerezident: 12%.
+export const RENT_TAX = { verificat: "2026-12-15", fizica: 7, firma: 12, nerezident: 12 } as const;
+export type RentTenant = "fizica" | "firma" | "nerezident";
+export function rentTax(rentMonth: number, tenant: RentTenant) {
+  const pct = RENT_TAX[tenant];
+  const month = (rentMonth * pct) / 100;
+  return { pct, month: round(month), year: round(month * 12), net: round(rentMonth - month) };
+}
+
+// Contractul individual de asigurare socială cu CNAS (Legea bugetului BASS; Ordinul CNAS 38-A/2025):
+// suma anuală fixă, plătibilă și pe luni (1/12 = o lună de stagiu). Anii trecuți (din 1999) se
+// plătesc la suma anului în care se încheie contractul. 2027 — proiect, aprobat în prima lectură.
+export const CNAS_VOLUNTARY = { verificat: "2026-12-15", an: { 2026: 22878, 2027: 25395 }, agricultor: { 2026: 5827, 2027: 6468 } } as const;
+export type CnasYear = keyof typeof CNAS_VOLUNTARY.an;
+export function cnasVoluntary(year: CnasYear, months: number, farmer: boolean) {
+  const annual = (farmer ? CNAS_VOLUNTARY.agricultor : CNAS_VOLUNTARY.an)[year];
+  const m = Math.max(0, Math.round(months));
+  return { annual, month: round(annual / 12), total: round((annual * m) / 12), years: Math.floor(m / 12), rest: m % 12 };
+}
+
+// Taxele ASP pentru pașaport și buletin (HG nr. 966/2020, cu modificările HG nr. 398/2026 — tarifele
+// noi la pașaport din 15.10.2026; asp.gov.md, verificat 15.12.2026). Termene în zile lucrătoare.
+export const ID_FEES = {
+  verificat: "2026-12-15",
+  termene: ["20", "10", "5", "1", "0"] as const, // "0" = în aceeași zi (doar CM Chișinău 2 și 5)
+  pasaport: { adult: [790, 1500, 1740, 2050, 2530], copil: [790, 1190, 1380, 1580, 1980] },
+  buletin: [290, 510, 730, 940, 1160],
+} as const;
+export type IdTerm = (typeof ID_FEES.termene)[number];
+export type IdDoc = "pasaport" | "buletin";
+export function idFee(doc: IdDoc, term: IdTerm, child: boolean, people: number) {
+  const i = ID_FEES.termene.indexOf(term);
+  const each = doc === "buletin" ? ID_FEES.buletin[i] : ID_FEES.pasaport[child ? "copil" : "adult"][i];
+  const n = Math.max(1, Math.round(people));
+  return { each, total: each * n, saving: (each - (doc === "buletin" ? ID_FEES.buletin[0] : ID_FEES.pasaport.adult[0])) * n };
+}
+
+// Costurile la vânzarea-cumpărarea unei locuințe. Notarul: 0,1% din valoare, minim 120 lei, pentru
+// persoane fizice (Legea nr. 271/2003, art. 8 alin. (1¹)). Taxa de stat: 0,5% din preț, 0,1% între
+// rude apropiate și la „Prima casă” (Legea nr. 213/2023, anexa 1), dar nu sub valoarea din Registrul
+// bunurilor imobile. Înregistrarea la Cadastru (IP CBI, HG nr. 130/2025): 260 / 780 / 1 300 lei
+// (10 / 3 / 1 zile). Vânzătorul: 12% din 50% din câștig (Codul fiscal, art. 40 și 15), scutit pentru
+// locuința de bază deținută și locuită cel puțin 3 ani (art. 40 alin. (6)).
+export const PROPERTY_DEAL = {
+  verificat: "2026-12-15",
+  notar_pct: 0.1,
+  notar_min: 120,
+  taxa_stat: { altii: 0.5, rude: 0.1, prima_casa: 0.1 },
+  cadastru: { "10": 260, "3": 780, "1": 1300 },
+  impozit_pct: 12,
+  cota_impozabila: 0.5,
+} as const;
+export type DealKind = keyof typeof PROPERTY_DEAL.taxa_stat;
+export type CadastreTerm = keyof typeof PROPERTY_DEAL.cadastru;
+export function propertyDeal(o: { price: number; kind: DealKind; term: CadastreTerm; bought: number; mainHome: boolean }) {
+  const notary = Math.max(PROPERTY_DEAL.notar_min, (o.price * PROPERTY_DEAL.notar_pct) / 100);
+  const duty = (o.price * PROPERTY_DEAL.taxa_stat[o.kind]) / 100;
+  const cadastre = PROPERTY_DEAL.cadastru[o.term];
+  const gain = Math.max(0, o.price - Math.max(0, o.bought));
+  const tax = o.mainHome ? 0 : (gain * PROPERTY_DEAL.cota_impozabila * PROPERTY_DEAL.impozit_pct) / 100;
+  return { notary: round(notary), duty: round(duty), cadastre, buyer: round(notary + duty + cadastre), gain: round(gain), tax: round(tax) };
+}
+
+// Refinanțarea: rata și dobânda rămasă acum vs. la noul credit. Compensația pentru rambursarea
+// anticipată (Legea nr. 202/2013, art. 20; BNM): doar la dobândă fixă, max 1% din suma rambursată
+// dacă au rămas peste 12 luni, 0,5% dacă au rămas 12 sau mai puține, și nu mai mult decât dobânda
+// rămasă. La dobândă variabilă — fără compensație.
+export const REFINANCE = { verificat: "2026-12-15", peste_un_an: 1, sub_un_an: 0.5 } as const;
+export function refinance(o: { balance: number; months: number; oldRate: number; newRate: number; newMonths: number; fixed: boolean; feesLei: number }) {
+  const now = loan(o.balance, o.oldRate, o.months, "anuitate");
+  const next = loan(o.balance, o.newRate, o.newMonths, "anuitate");
+  if (!now || !next) return null;
+  const pct = o.months > 12 ? REFINANCE.peste_un_an : REFINANCE.sub_un_an;
+  const compensation = o.fixed ? Math.min((o.balance * pct) / 100, now.interest) : 0;
+  const saving = now.total - next.total - compensation - Math.max(0, o.feesLei);
+  return { oldPay: now.first, newPay: next.first, oldInterest: now.interest, newInterest: next.interest, compensation: round(compensation), pct: o.fixed ? pct : 0, saving: round(saving) };
+}
+
+// Panourile solare pe casă: producția anuală pe kWp din PVGIS (JRC, SARAH3, 14% pierderi, unghi
+// optim spre sud); Guvernul folosește 1 200 kWh/kWp în formula plafonului. Energia consumată pe loc
+// economisește tariful întreg; surplusul se compensează în lei (net billing, Legea nr. 10/2016,
+// art. 39²) la prețul mediu de achiziție al furnizorului — nepublicat lunar, deci îl dă omul.
+export const SOLAR = { verificat: "2026-12-15", kwh_kwp: { centru: 1223, nord: 1181, sud: 1264 } } as const;
+export type SolarZone = keyof typeof SOLAR.kwh_kwp;
+export function solarPayback(o: { kwp: number; zone: SolarZone; costLei: number; selfPct: number; tariff: number; surplusPrice: number }) {
+  const production = o.kwp * SOLAR.kwh_kwp[o.zone];
+  if (!(production > 0)) return null;
+  const self = Math.min(100, Math.max(0, o.selfPct)) / 100;
+  const saving = production * self * o.tariff + production * (1 - self) * o.surplusPrice;
+  return { production: Math.round(production), saving: Math.round(saving), monthly: Math.round(saving / 12), years: saving > 0 && o.costLei > 0 ? round(o.costLei / saving) : null };
 }
