@@ -6,10 +6,12 @@ import { absoluteUrl, SITE_URL } from "@/lib/seo";
 import { describe, getTodayWeather } from "@/lib/weather";
 import { getBnmRates } from "@/lib/bnm";
 import { getSaintDay } from "@/lib/calendar-data";
-import { churchDay, civilDays, formatDay, weekday, yearFeasts } from "@/lib/orthodox";
+import { addDays, churchDay, civilDays, formatDay, orthodoxEaster, weekday, yearFeasts } from "@/lib/orthodox";
 import { todayChisinau } from "@/components/orthodox-calendar";
 import { dayPath, getHistoryDay, yearLabel } from "@/lib/history";
 import { GOOGLE_PREFERRED_URL } from "@/components/google-preferred";
+import { getGuides } from "@/lib/content/guides";
+import seasonCalendar from "../../content/amintiri-ghiduri.json";
 
 // Rezumatele din canalul Telegram (decizia proprietarului, 2026-10-05):
 //  - 08:00 „Bună dimineața”: știrile publicate de la 22:00 încoace (noaptea
@@ -32,6 +34,7 @@ const cols = {
   slug: articles.slug,
   locality: articles.locality,
   country: articles.country,
+  views: articles.views,
 };
 const published = (since: Date) =>
   and(eq(articles.status, "published"), eq(articles.archived, false), ne(articles.kind, "comunicat"), gte(articles.publishedAt, since));
@@ -84,6 +87,24 @@ export async function morningDigest(): Promise<string> {
   return lines.join(NL);
 }
 
+// Ghidul de sezon pentru locul 7 din rezumatul de seară: intrarea din calendarul amintirilor
+// (content/amintiri-ghiduri.json) cea mai recentă până azi, câte un ghid al ei pe zi, pe rând
+export function seasonGuideSlug(cal: { zi: string; ghiduri: string[] }[], today: Date): string | undefined {
+  const dated = [today.getUTCFullYear() - 1, today.getUTCFullYear()].flatMap((y) =>
+    cal.map((e) => {
+      const m = e.zi.match(/^paste([+-]\d+)$/);
+      return { date: m ? addDays(orthodoxEaster(y), Number(m[1])) : new Date(`${y}-${e.zi}T00:00:00Z`), ghiduri: e.ghiduri };
+    }),
+  );
+  const current = dated.filter((e) => e.date <= today).sort((a, b) => b.date.getTime() - a.date.getTime())[0];
+  return current?.ghiduri[Math.floor(today.getTime() / 86_400_000) % current.ghiduri.length];
+}
+
+// știrile din raioane sunt cele mai citite, dar nu interesează pe toți (editorul, 2026-12-15):
+// 6 știri de interes comun (Național, Lumea, Diaspora, Util); una din raioane intră doar dacă a
+// avut rezonanță, peste 1000 de citiri; pe locul 7 mereu un ghid de sezon
+const RESONANCE_VIEWS = 1000;
+
 // null = nimic publicat azi (rezumatul nu pleacă)
 export async function eveningDigest(): Promise<string | null> {
   const today = todayChisinau();
@@ -91,18 +112,22 @@ export async function eveningDigest(): Promise<string | null> {
   const now = new Date();
   const offset = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Chisinau" })).getTime() - new Date(now.toLocaleString("en-US", { timeZone: "UTC" })).getTime();
   const start = new Date(today.getTime() - offset);
-  const top = await getDb()
+  const read = await getDb()
     .select(cols)
     .from(articles)
     .where(published(start))
     .orderBy(desc(articles.views), desc(articles.qualityScore))
-    .limit(7);
+    .limit(40);
+  const top = read.filter((a) => a.section !== "regiuni" || a.views > RESONANCE_VIEWS).slice(0, 6);
   if (!top.length) return null;
+  const slug = seasonGuideSlug(seasonCalendar, today);
+  const guide = slug ? (await getGuides()).find((g) => g.slug === slug) : undefined;
   return [
     `🌙 <b>Totalurile zilei — ${day(today)}</b>`,
     "",
     "Cele mai citite știri de azi:",
     ...top.map(link),
+    ...(guide ? ["", `📘 <b>Ghidul zilei:</b> <a href="${SITE_URL}/ghiduri/${guide.slug}/">${esc(guide.title)}</a>`] : []),
     "",
     `👉 <a href="${SITE_URL}/">Toate știrile, pe stiriactuale.info</a>`,
   ].join(NL);
