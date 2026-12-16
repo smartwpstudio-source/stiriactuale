@@ -22,7 +22,7 @@ import { ruPath, ruSlugs } from "@/lib/content/guides-ru";
 // plătite la fiecare push): se generează la prima vizită și rămân în cache.
 // Slug necunoscut -> notFound() mai jos.
 // „Ultimele știri care schimbă asta” se schimbă odată cu știrile
-export const revalidate = 3600;
+export const revalidate = 86400; // o zi: știrile din ghid pot întârzia o zi, dar fiecare regenerare costă egress Supabase (owner, 2026-12-16)
 
 export async function generateStaticParams() {
   return [];
