@@ -26,7 +26,7 @@ export const SCHEMA = {
     stock_query: {
       type: "string",
       description:
-        "2-4 cuvinte în ENGLEZĂ pentru o fotografie de stock care arată SUBIECTUL PRINCIPAL al știrii, nu locul sau decorul (drona căzută într-o vie -> 'military drone wreckage', nu 'vineyard'; zborurile anulate -> 'airport departures board', nu 'city'). Fără nume proprii. La accidente, crime, victime, boli: DOAR obiecte și locuri (bandă de poliție, ambulanță, sală de judecată), niciodată oameni. Fără cuvinte de țară străină (american, US). La alegeri: 'ballot box' sau 'voting booth', fără steaguri. Dacă subiectul cere oameni (tineri, elevi, pensionari), adaugă 'european' (ex. 'european teenagers meeting').",
+        "2-4 cuvinte în ENGLEZĂ pentru o fotografie de stock care arată SUBIECTUL PRINCIPAL al știrii, nu locul sau decorul (drona căzută într-o vie -> 'military drone wreckage', nu 'vineyard'; zborurile anulate -> 'airport departures board', nu 'city'). Vremea, natura, drumurile, câmpurile: ANOTIMPUL DE ACUM (în decembrie-februarie 'winter', 'snow', 'frost', 'grey sky', niciodată verdeață sau floarea-soarelui). Fără nume proprii. La accidente, crime, victime, boli: DOAR obiecte și locuri (bandă de poliție, ambulanță, sală de judecată), niciodată oameni. Fără cuvinte de țară străină (american, US). La alegeri: 'ballot box' sau 'voting booth', fără steaguri. Dacă subiectul cere oameni (tineri, elevi, pensionari), adaugă 'european' (ex. 'european teenagers meeting').",
     },
     card_eticheta: {
       type: "string",
