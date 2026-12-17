@@ -5,6 +5,7 @@ import { and, asc, eq, ilike, isNotNull, isNull, like, notLike, or } from "drizz
 import { getDb } from "./db/client";
 import { fitsPlace } from "./image";
 import { articles } from "./db/schema";
+import { todayChisinau } from "@/lib/schedule";
 
 // Arhiva de locuri reale din Moldova (Aeroportul Chișinău, vama Leușeni,
 // Parlamentul, Nistrul…): poze Wikimedia Commons cu licență liberă, semnate cu
@@ -29,7 +30,23 @@ const readPlaces = (file: string): Place[] => {
 // + ilustrațiile-simbol desenate pe teme (public/simbol/, 2026-10-14): 3 variante
 // pe temă, rotite ca pozele locurilor; înaintea stocului și a AI-ului
 export function loadPlaces(): Place[] {
-  return [...readPlaces("locuri.json"), ...readPlaces("simbol.json")];
+  return [...readPlaces("locuri.json"), ...readPlaces("simbol.json")].filter(inSeason);
+}
+
+// Pozele de anotimp doar în lunile lor (editorul, 2026-12-17: „Vremea azi: ghețuș” a primit
+// câmpul de floarea-soarelui din „prognoza-meteo” în decembrie). Codurile meteo după fenomen.
+const SEASON_MONTHS: Record<string, number[]> = {
+  "prognoza-meteo": [4, 5, 6, 7, 8, 9, 10],
+  "vreme-frumoasa": [3, 4, 5, 6, 9],
+  canicula: [5, 6, 7, 8, 9],
+  toamna: [9, 10, 11],
+  ninsoare: [11, 12, 1, 2, 3],
+  ger: [11, 12, 1, 2, 3],
+  polei: [11, 12, 1, 2, 3],
+};
+function inSeason(p: Place): boolean {
+  const months = SEASON_MONTHS[p.id.replace(/^cod-(galben|portocaliu|rosu)-/, "").replace(/^ninsori$/, "ninsoare")];
+  return !months || months.includes(todayChisinau().getUTCMonth() + 1);
 }
 
 // Pozele marcate „Imagine simbol” (regula proprietarului, 2026-10-07; extinsă
