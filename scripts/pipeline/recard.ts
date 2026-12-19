@@ -11,7 +11,7 @@ import { articles } from "../../src/lib/pipeline/db/schema";
 import { HAIKU_MODEL, structured } from "../../src/lib/pipeline/llm";
 import { SCHEMA } from "../../src/lib/pipeline/generate";
 import { countryName, flagCardImage, raionCardImage } from "../../src/lib/pipeline/flag-card";
-import { RAION_NAMES } from "../../src/lib/content/geo";
+import { RAION_NAMES, titleWithPlace } from "../../src/lib/content/geo";
 import { copyToBlob, findArticleImage } from "../../src/lib/pipeline/image";
 import { chooseCard, loadPlaces } from "../../src/lib/pipeline/places";
 import { slugify } from "../../src/lib/pipeline/video-article";
@@ -98,11 +98,13 @@ export const mentioned = (code: string, text: string) =>
   if (process.argv.includes("--raion")) {
     const [slug, raion] = process.argv.slice(process.argv.indexOf("--raion") + 1);
     if (!(raion in RAION_NAMES)) throw new Error(`raion necunoscut: ${raion}`);
-    const [r] = await db.select({ id: articles.id, alt: articles.imageAltText }).from(articles).where(eq(articles.slug, slug));
+    const [r] = await db.select({ id: articles.id, alt: articles.imageAltText, title: articles.title }).from(articles).where(eq(articles.slug, slug));
     if (!r) throw new Error(`articol negăsit: ${slug}`);
+    // titlul care nu spune unde primește raionul; varianta rusă se retraduce (ca la editarea din admin)
+    const title = titleWithPlace(r.title, raion);
     const img = await raionCardImage(raion, /judec/i.test(r.alt ?? ""), loadPlaces(), slug);
-    await db.update(articles).set({ locality: raion, imageUrl: img.url, imageResourceId: null, imageCredit: img.credit, imageAltText: img.alt ?? null, updatedAt: new Date() }).where(eq(articles.id, r.id));
-    console.log(`${slug} -> ${raion}: ${img.alt}`);
+    await db.update(articles).set({ locality: raion, ...(title !== r.title ? { title, ru: null, ruUpdatedAt: null } : {}), imageUrl: img.url, imageResourceId: null, imageCredit: img.credit, imageAltText: img.alt ?? null, updatedAt: new Date() }).where(eq(articles.id, r.id));
+    console.log(`${slug} -> ${raion}: ${title} (${img.alt})`);
     console.log((await requestRevalidate({ all: true })) ? "site reîmprospătat" : "reîmprospătarea a eșuat");
     process.exit(0);
   }

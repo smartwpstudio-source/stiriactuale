@@ -21,7 +21,7 @@ import { mediaTag, photoFigures, type BodyPhoto } from "./media-tag";
 import { pipelineEnabled } from "./settings";
 import { checkGuide, guideDecision, guideExempt, type GuideRuleMode } from "./guide-rule";
 import { toEmbedUrl, youtubeThumb } from "@/lib/video";
-import { RAION_NAMES } from "@/lib/content/geo";
+import { RAION_NAMES, resolvePlace } from "@/lib/content/geo";
 import { stripDiacritics } from "./text-normalize";
 import { shortVideoArticle } from "./video-article";
 import { readVideoSource } from "@/lib/video-source";
@@ -104,11 +104,6 @@ const SMALL_PLACE = new RegExp(
     .map(([, name]) => stripDiacritics(name).toLowerCase())
     .join("|")})\\b`,
 );
-// „Briceni: Pieton lovit…” -> briceni; doar când prefixul e chiar numele unui raion
-export function raionFromTitle(title: string): string | undefined {
-  const prefix = stripDiacritics(title.split(":")[0] ?? "").toLowerCase().replace(/^(raionul|orasul|municipiul)\s+/, "").trim();
-  return Object.entries(RAION_NAMES).find(([, name]) => stripDiacritics(name).toLowerCase() === prefix)?.[0];
-}
 const MONEY = /\b(benzina|motorina|carburant|scump|ieftin|pret|preturi|tarif|factur|pensi|salari|compensat|ajutor|indemniz|impozit|tva|gaz|curent)/;
 export function reviewRank(title: string): number {
   const t = stripDiacritics(title).toLowerCase();
@@ -492,12 +487,12 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
         // comunicatul ei), poza reală a locului din arhivă, apoi stock ales
         // după subiect / generată
         const subject = `${generated.titlu}. ${generated.lead}`;
-        // raionul din titlu („Briceni: …”) bate raionul instanței ales la clasificare (editorul,
-        // 2026-12-14: fapta din Briceni, judecată la Judecătoria Edineț, ajunsese la Edineț)
-        const titlePlace = c.classification.section === "regiuni" ? raionFromTitle(generated.titlu) : undefined;
-        if (titlePlace && titlePlace !== c.classification.locality) {
-          console.log(`Raion după titlu: ${c.classification.locality} -> ${titlePlace}`);
-          c.classification.locality = titlePlace;
+        if (c.classification.section === "regiuni" && c.classification.locality) {
+          const r = resolvePlace(generated.titlu, c.classification.locality, generated.raion);
+          if (r.locality !== c.classification.locality) console.log(`Raion după text: ${c.classification.locality} -> ${r.locality ?? "național"}`);
+          if (!r.locality) c.classification.section = "national";
+          c.classification.locality = r.locality;
+          generated.titlu = r.title;
         }
         // poza încărcată de editor bate orice altceva
         const editor = c.group.photo && { url: c.group.photo.url, resourceId: null, credit: c.group.photo.credit ?? undefined, alt: c.group.photo.alt ?? undefined };

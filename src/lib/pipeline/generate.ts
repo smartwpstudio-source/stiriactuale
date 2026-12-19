@@ -2,7 +2,7 @@ import { INSTITUTIONS } from "./flag-card";
 import { HAIKU_MODEL, structured, OPUS_MODEL } from "./llm";
 import { fetchArticle, telegramPhotos } from "./fulltext";
 import { toEmbedUrl } from "@/lib/video";
-import { countryLabel, raionLabel } from "@/lib/content/geo";
+import { countryLabel, RAION_NAMES, raionLabel } from "@/lib/content/geo";
 import type { CandidateGroup, ClassificationResult, GeneratedArticle } from "./types";
 import { toolCandidates, validateImpact, IMPACT_TYPES } from "@/lib/impact";
 
@@ -54,6 +54,12 @@ export const SCHEMA = {
       description:
         "O propoziție în ENGLEZĂ pentru generarea unei fotografii editoriale realiste a SUBIECTULUI PRINCIPAL al știrii, folosită doar dacă stock-ul nu are nimic. Aceleași reguli: fără persoane identificabile, fără text, fără logo-uri, fără steaguri; oamenii, dacă apar, din Europa de Est, decor din Republica Moldova.",
     },
+    raion: {
+      type: "string",
+      enum: ["", ...Object.keys(RAION_NAMES)],
+      description:
+        "Raionul din R. Moldova de care ține știrea, ACELAȘI ca în titlu, din TEXTUL relatărilor: 1) satul sau orașul faptei (excepție: omul e dintr-un raion, iar fapta s-a petrecut la Chișinău sau în alt raion = raionul omului); 2) altfel localitatea omului; 3) altfel sediul instanței, al procuraturii sau inspectoratul de poliție („Judecătoria Căușeni, sediul Anenii Noi” = anenii-noi, NU causeni). Niciodată raionul redacției care relatează. Știre națională sau loc necunoscut: șir gol.",
+    },
     impact: {
       type: "object",
       description: "Blocul „Ce înseamnă pentru tine” — DOAR la știrile cu consecință reală (vezi regulile). Altfel omite câmpul.",
@@ -69,7 +75,7 @@ export const SCHEMA = {
       required: ["tip", "cine", "ce", "pasi", "unelte"],
     },
   },
-  required: ["titlu", "slug", "meta_description", "lead", "corp_html", "tag_uri", "alt_text_imagine", "stock_query", "image_prompt", "card_eticheta", "card_tari", "card_tema", "card_institutie"],
+  required: ["titlu", "slug", "meta_description", "lead", "corp_html", "tag_uri", "alt_text_imagine", "stock_query", "image_prompt", "card_eticheta", "card_tari", "card_tema", "card_institutie", "raion"],
 };
 
 export const SYSTEM_PROMPT = [
@@ -184,7 +190,7 @@ const MAX_SOURCES = 4;
 // caută pe Google (cuvintele de căutare devreme). Mereu propoziție firească, nu formulă.
 function titleRule(c: ClassificationResult): string {
   if (c.section === "regiuni" && c.locality)
-    return `Localitatea apare în primele cuvinte, ca omul de acolo să se recunoască: cea mai precisă din material (satul sau orașul), altfel raionul „${raionLabel(c.locality)}” (ex. „La Telenești, un șofer de 29 de ani a murit pe traseu” sau „Telenești: Un șofer de 29 de ani a murit pe traseu”). Dacă e un sat sau alt oraș decât centrul raional, pune și raionul („La Ignăței, Rezina, …”). În acest caz, prima propoziție din lead și meta_description numesc satul și raionul („în satul Ignăței, raionul Rezina”), ca omul să știe unde e. Localitatea din titlu e DOAR una din raionul „${raionLabel(c.locality)}”: dacă fapta s-a petrecut în alt raion sau în municipiul Chișinău, titlul pornește de la legătura cu raionul („O tânără din Ialoveni, răpită și violată lângă Sângera…”, nu „Sângera: …”; editorul, 2026-11-30), iar locul faptei apare apoi, cu raionul sau municipiul lui.`;
+    return `Raionul „${raionLabel(c.locality)}” a fost ales doar după titlul sursei: dacă TEXTUL arată alt raion (satul faptei sau „sediul …” al instanței), folosește raionul din text peste tot mai jos și în câmpul raion. Localitatea apare în primele cuvinte, ca omul de acolo să se recunoască: cea mai precisă din material (satul sau orașul), altfel raionul „${raionLabel(c.locality)}” (ex. „La Telenești, un șofer de 29 de ani a murit pe traseu” sau „Telenești: Un șofer de 29 de ani a murit pe traseu”). Dacă e un sat sau alt oraș decât centrul raional, pune și raionul („La Ignăței, Rezina, …”). În acest caz, prima propoziție din lead și meta_description numesc satul și raionul („în satul Ignăței, raionul Rezina”), ca omul să știe unde e. Localitatea din titlu e DOAR una din raionul „${raionLabel(c.locality)}”: dacă fapta s-a petrecut în alt raion sau în municipiul Chișinău, titlul pornește de la legătura cu raionul („O tânără din Ialoveni, răpită și violată lângă Sângera…”, nu „Sângera: …”; editorul, 2026-11-30), iar locul faptei apare apoi, cu raionul sau municipiul lui.`;
   if (c.section === "diaspora" && c.country)
     return `Țara sau orașul din ${countryLabel(c.country)} apare în primele cuvinte, într-o propoziție firească (ex. „În Italia, o moldoveancă …”), ca moldovenii de acolo să se recunoască.`;
   return "Cuvintele pe care oamenii le-ar căuta pe Google apar cât mai devreme, într-o propoziție firească (ex. „RCA se scumpește din 4 octombrie. Cât vei plăti în plus?”).";

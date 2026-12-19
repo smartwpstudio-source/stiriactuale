@@ -69,6 +69,7 @@ export interface GeneratedArticle {
   card_eticheta?: string; // subiectul cardului; gol = poză obișnuită
   card_tema?: string; // culoarea și forma cardului (CARD_THEMES)
   card_institutie?: string; // sigla instituției-sursă (INSTITUTIONS)
+  raion?: string; // raionul faptei, din textul întreg (clasificarea vede uneori doar titlul)
   video_url?: string; // nu vine de la model: primul video găsit în surse
   photos?: SourcePhoto[]; // nici acestea: pozele din corpul surselor, pentru sfârșitul textului
   impact?: unknown; // brut de la model; validat în generate.ts -> Impact | undefined
