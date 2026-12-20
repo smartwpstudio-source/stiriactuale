@@ -114,6 +114,12 @@ async function pickStock<T extends { id: number; title: string }>(subject: strin
 // nu poate fi luat drept personalul spitalului). Titlul pozei nu ajunge („Caucasian couple…”
 // avea în imagine și altă persoană), așa că Haiku vede pozele. Fără verdict, nicio poză.
 const PEOPLE_CHECK = 5;
+// Anotimpul pozei (editorul, 2026-12-17 și 12-20: floarea-soarelui, apoi un curcubeu peste
+// câmp, la prognoza din decembrie).
+const seasonRule = () => {
+  const today = new Date().toLocaleDateString("ro-RO", { timeZone: "Europe/Chisinau", day: "numeric", month: "long" });
+  return `Azi e ${today}. Pozele făcute afară: false dacă arată alt anotimp decât cel de acum în Moldova (în decembrie-februarie: iarbă sau câmpuri verzi, copaci cu frunze, flori, curcubeu, haine de vară), iar la știrile despre vreme și dacă arată altă vreme decât cea anunțată (zăpadă când nu se anunță ninsori). Excepție: știrea e despre alt anotimp sau despre o țară cu altă climă.`;
+};
 export async function fitsPlace<T extends { id: number; preview: string; data?: string }>(photos: T[], subject: string): Promise<T[]> {
   const got = (
     await Promise.all(
@@ -132,7 +138,7 @@ export async function fitsPlace<T extends { id: number; preview: string; data?: 
       system: "Verifici fotografii de stoc. Răspunzi doar cu câmpurile cerute.",
       prompt: `Știrea: ${subject}
 
-Pentru fiecare dintre cele ${got.length} poze, în ordine: true dacă poza poate fi luată drept fotografie făcută la locul știrii, fără să inducă în eroare. La o știre din Republica Moldova: fără oameni în poză, sau toți oamenii au aspect european, ca populația locală, iar decorul și inscripțiile pot fi din Europa de Est. La o știre din altă țară: oamenii și decorul se potrivesc acelei țări. La orice dubiu: false.`,
+Pentru fiecare dintre cele ${got.length} poze, în ordine: true dacă poza poate fi luată drept fotografie făcută la locul știrii, fără să inducă în eroare. La o știre din Republica Moldova: fără oameni în poză, sau toți oamenii au aspect european, ca populația locală, iar decorul și inscripțiile pot fi din Europa de Est. La o știre din altă țară: oamenii și decorul se potrivesc acelei țări. ${seasonRule()} La orice dubiu: false.`,
       schema: { type: "object", properties: { clean: { type: "array", items: { type: "boolean" } } }, required: ["clean"] },
       maxBudgetUsd: 0.1,
       images: got.map((x) => x.data),
