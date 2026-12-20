@@ -40,6 +40,11 @@ const SEASON_MONTHS: Record<string, number[]> = {
   "vreme-frumoasa": [3, 4, 5, 6, 9],
   canicula: [5, 6, 7, 8, 9],
   toamna: [9, 10, 11],
+  "ilustratie-foto-ploaie-oras": [4, 5, 6, 7, 8, 9, 10], // copaci cu frunze verzi
+  "ilustratie-canicula": [5, 6, 7, 8, 9],
+  "card-vremea-calda": [3, 4, 5, 6, 7, 8, 9, 10],
+  "card-vremea-ger": [11, 12, 1, 2, 3],
+  "ilustratie-ger-polei": [11, 12, 1, 2, 3],
   ninsoare: [11, 12, 1, 2, 3],
   ger: [11, 12, 1, 2, 3],
   polei: [11, 12, 1, 2, 3],
@@ -90,13 +95,18 @@ export function fallbackCard(topics: string[], section: string, places: Place[],
 export async function onlyLive(places: Place[]): Promise<Place[]> {
   const ok = new Map<string, Promise<boolean>>();
   let running = 0;
+  let blocked = 0;
   const queue: (() => void)[] = [];
   const slot = () => (running < 8 ? (running++, Promise.resolve()) : new Promise<void>((r) => queue.push(r)));
   const release = () => (queue.length ? queue.shift()!() : running--);
   const head = async (url: string) => {
     await slot();
     try {
-      return (await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(15_000) })).ok;
+      const r = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(15_000) });
+      // 403 = Cloudflare blochează serverul rulării, nu lipsește poza: pe serverele Amazon ale GitHub
+      // toată biblioteca dispărea, iar prognoza din decembrie a primit un curcubeu din stoc (2026-12-20)
+      if (r.status === 403) blocked++;
+      return r.ok || r.status === 403;
     } catch {
       return false;
     } finally {
@@ -113,6 +123,7 @@ export async function onlyLive(places: Place[]): Promise<Place[]> {
   const checked = await Promise.all(
     places.map(async (p) => ({ ...p, photos: (await Promise.all(p.photos.map(async (ph) => ((await live(ph.url)) ? ph : null)))).filter((ph) => ph !== null) })),
   );
+  if (blocked) console.warn(`Biblioteca de poze: ${blocked} verificări blocate (403), considerate publicate`);
   return checked.filter((p) => p.photos.length);
 }
 

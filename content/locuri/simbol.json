@@ -1444,7 +1444,7 @@
   },
   {
     "id": "card-vremea",
-    "name": "TEMĂ (card instituție/regiune): Vremea: prognoza meteo pentru Moldova",
+    "name": "TEMĂ (card instituție/regiune): Vremea: prognoza cu vreme blândă sau răcoroasă, peste 0 grade (pe card: +12° soare, +7° ploaie, +5° nori)",
     "keywords": "vremea, prognoza meteo, temperaturi, ploi, ninsori, vânt, Serviciul Hidrometeorologic de Stat",
     "photos": [
       {
@@ -1452,13 +1452,27 @@
         "credit": "Imagine simbol",
         "source": "",
         "alt": "Card: Vremea — Prognoza meteo"
-      },
+      }
+    ]
+  },
+  {
+    "id": "card-vremea-ger",
+    "name": "TEMĂ (card instituție/regiune): Vremea: prognoza cu ger și ninsoare, sub 0 grade (pe card: -2°, -5° ninsoare, +1°)",
+    "keywords": "vremea, prognoza meteo, temperaturi, ploi, ninsori, vânt, Serviciul Hidrometeorologic de Stat",
+    "photos": [
       {
         "url": "https://stiriactuale.info/simbol/vremea-2.png",
         "credit": "Imagine simbol",
         "source": "",
         "alt": "Card: Vremea — Vremea în Moldova"
-      },
+      }
+    ]
+  },
+  {
+    "id": "card-vremea-calda",
+    "name": "TEMĂ (card instituție/regiune): Vremea: prognoza cu vreme caldă, primăvara-vara (pe card: +18°, +22° soare, +15° ploaie)",
+    "keywords": "vremea, prognoza meteo, temperaturi, ploi, ninsori, vânt, Serviciul Hidrometeorologic de Stat",
+    "photos": [
       {
         "url": "https://stiriactuale.info/simbol/vremea-3.png",
         "credit": "Imagine simbol",
