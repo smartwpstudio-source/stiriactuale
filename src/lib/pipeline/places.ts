@@ -266,11 +266,21 @@ export function diasporaCard(country: string | undefined, all: Place[], recent: 
   return photo && { url: photo.url, resourceId: null, credit: photo.credit, alt: photo.alt };
 }
 
+// Cardul unei regiuni sau al unei primării doar la știrile de acolo (editorul, 2026-12-22: serviciile
+// publice din Rezina, folosite de oameni din stânga Nistrului, au primit cardul „Transnistria”).
+// Decide localitatea dată de clasificare, nu cuvintele din titlu; fără localitate rămân toate.
+const CARD_HOME: Record<string, string[]> = {
+  "card-transnistria": ["transnistria", "rabnita"],
+  "card-gagauzia": ["gagauzia", "ceadir-lunga"],
+  "card-primaria-chisinau": ["chisinau"],
+};
+export const cardAllowed = (id: string, locality?: string | null) => !locality || !CARD_HOME[id] || CARD_HOME[id].includes(locality);
+
 // Cardul copertei îl alege AI-ul după SUBIECTUL PRINCIPAL al știrii, nu după un cuvânt din ea
 // (editorul, 2026-11-13, după un șir de greșeli ale regulilor pe cuvinte). Întâi spune în câteva
 // cuvinte despre ce e știrea, apoi alege; fără card potrivit, nimic (urmează stocul / AI).
-export async function chooseCard(subject: string, all: Place[], recent: string[]): Promise<{ url: string; resourceId: null; credit: string; alt?: string } | null> {
-  const cards = all.filter(isCard);
+export async function chooseCard(subject: string, all: Place[], recent: string[], locality?: string | null): Promise<{ url: string; resourceId: null; credit: string; alt?: string } | null> {
+  const cards = all.filter((p) => isCard(p) && cardAllowed(p.id, locality));
   if (!cards.length) return null;
   try {
     const { card } = await structured<{ subiect: string; card: string }>({
@@ -280,6 +290,7 @@ export async function chooseCard(subject: string, all: Place[], recent: string[]
         "Întâi scrie în „subiect”, în 3-8 cuvinte, despre ce e știrea. Apoi alege în „card” id-ul cardului care descrie exact acel subiect, sau \"\" dacă niciunul nu se potrivește clar.",
         "Exemple: escrocii au luat unui om banii strânși pentru o mașină -> escrocherie, NU mașini; hackerii care atacă energia sau băncile -> securitate cibernetică, NU energie; producția de rachete antigrindină -> producție și industrie, NU război și NU agricultură; colegiul agroindustrial primește un laborator -> educație, NU industrie; alertele false cu bombă -> poliție sau urgențe, NU justiție (justiția doar când știrea e despre instanță, proces, sentință); afacerile primarului Chișinăului -> Primăria Chișinău, NU poliție; pietonul lovit -> accident cu pieton; prețurile ANRE la benzină -> carburanți, NU sigla ANRE; campania pentru bașcan în Găgăuzia -> alegeri; accidentul de mașini -> accident rutier, NU mașini și acte; sportivul medaliat -> cardul sportului lui.",
         "Știrile despre moldovenii dintr-o țară (muncă, acte, accidente, consulat, întâmplări) -> cardul diasporei țării (card-diaspora-italia, card-diaspora-germania...), dacă știrea nu are un subiect mai precis (o crimă, un accident rutier: acolo cardul faptei).",
+        "Regiunea, țara sau instituția doar pomenită (de unde vin oamenii, cine a venit în vizită, cine plătește) nu e subiectul: serviciile publice din Rezina, folosite tot mai mult de oameni din stânga Nistrului -> cozi la ghișeu / servicii publice, NU Transnistria.",
         "Cardurile ilustratie-foto-… sunt fotografii-simbol realiste (2026-11-16): când una descrie exact subiectul, o preferi cardului desenat pe aceeași temă.",
         // 2026-11-21: survolul de la Dondușeni–Briceni și drona de la Crocmaz au primit cardul negru
         // cu sigla Ministerului Apărării, deși biblioteca are fotografii cu drone

@@ -536,7 +536,7 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
             // știrile din Diaspora: cardul țării (steagurile și simbolul ei), oricare ar fi fapta
             (c.classification.section === "diaspora" ? diasporaCard(c.classification.country, places, recentImages) : null) ??
             // cardul ales de AI după subiectul principal (chooseCard), înaintea steagului și a siglei
-            (await chooseCard(subject, places, recentImages)) ??
+            (await chooseCard(subject, places, recentImages, c.classification.locality)) ??
             (await raionCard()) ??
             (foreign ? await card() : null) ??
             (inst ? await logoCard() : null) ??

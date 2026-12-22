@@ -279,7 +279,7 @@ async function writeItem(item: Row): Promise<number> {
   const place = await matchPlacePhoto(subject, places, item.locality ?? undefined, recent);
   const image = place
     ? { url: place.url, resourceId: null, credit: place.credit, alt: place.alt }
-    : ((await chooseCard(subject, places, recent)) ??
+    : ((await chooseCard(subject, places, recent, item.locality)) ??
       (await findArticleImage(gen.stock_query, gen.image_prompt, gen.slug, await loadUsedImageIds(), subject)) ??
       // cardul temei din subiect; stema „Util” doar fără nicio temă (editorul, 2026-11-05)
       fallbackCard([], "util", places, recent, subject) ??
