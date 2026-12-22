@@ -1,7 +1,7 @@
 // Rotația pozelor din arhiva de locuri (src/lib/pipeline/places.ts).
 // npx tsx scripts/checks/places.ts
 import assert from "node:assert";
-import { groupSymbolPhotos, pickRotated, sameTheme } from "../../src/lib/pipeline/places";
+import { cardAllowed, groupSymbolPhotos, pickRotated, sameTheme } from "../../src/lib/pipeline/places";
 
 const p = (url: string) => ({ url, credit: "c" });
 // niciodată folosită bate una folosită
@@ -40,5 +40,11 @@ assert.equal(pickRotated(accident.photos, far)?.url, "u3", "cea mai veche dintre
 assert.equal(pickRotated(accident.photos, far)?.url, "u1", "următoarea știre: altă poză");
 // toate trei folosite în ultimele articole: nu se repetă, se trece la stoc
 assert.equal(pickRotated(accident.photos, ["u1", "u2", "u3"]), null);
+
+// cardul regiunii doar la știrile de acolo (Rezina cu „Transnistria”, 2026-12-22)
+assert.equal(cardAllowed("card-transnistria", "rezina"), false);
+assert.equal(cardAllowed("card-transnistria", "rabnita"), true);
+assert.equal(cardAllowed("card-transnistria", null), true, "știre națională: decide AI-ul");
+assert.equal(cardAllowed("card-incendii", "rezina"), true);
 
 console.log("places: OK");
