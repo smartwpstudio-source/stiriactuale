@@ -14,6 +14,7 @@ import { fetchArticle, MIN_WIDTH } from "./fulltext";
 import { putMedia } from "@/lib/media";
 import sharp from "sharp";
 import { photosMatch } from "./photo-check";
+import { photoPrint, samePrint } from "./same-photo";
 import { loadOfficialItems, matchOfficialPhoto } from "./official-photos";
 import { fallbackCard, loadPlaces, loadSymbolPhotos, matchPlacePhoto, onlyLive, chooseCard, diasporaCard } from "./places";
 import { checkRecent, sameStory } from "./recent-duplicate";
@@ -502,6 +503,9 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
           ? null
           : await matchOfficialPhoto(subject, officialItems.filter((o) => !usedOfficial.has(o.photo))).then((m) => m && { url: m.photo, credit: m.credit });
         if (official) usedOfficial.add(official.url);
+        // fără poza editorului sau a unui comunicat: prima poză reală din postare e titlul,
+        // nu o ilustrație AI (editorul, 2026-12-26: accidentul Sofia–Pelinia)
+        const post = editor || official ? undefined : generated.photos?.find((p) => p.sure);
         // cardul cu steaguri (2026-10-27): la state, politicieni și instituții, niciodată
         // stoc sau AI (un om oarecare / o clădire inventată = fals). Cu un stat străin,
         // cardul bate și ilustrațiile; doar Moldova: întâi cardurile instituțiilor (Guvernul…)
@@ -531,6 +535,7 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
           : youtubeThumb(generated.video_url)
           ? null
           : (official && (await sourcePhoto(official, generated.slug))) ??
+            (post && (await sourcePhoto(post, generated.slug))) ??
             (diplomacy ? await card() : null) ??
             (place && { url: place.url, resourceId: null, credit: place.credit, alt: place.alt }) ??
             // știrile din Diaspora: cardul țării (steagurile și simbolul ei), oricare ar fi fapta
@@ -554,12 +559,14 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
             (c.classification.section === "diaspora" || c.classification.section === "international"
               ? null
               : await flagCardImage(["md"], "Știri din Moldova", generated.slug, generated.card_tema).catch(() => null));
-        // pozele din text: ale editorului (deja în R2), altfel cele din corpul surselor,
-        // copiate în R2 (fără poza de titlu luată din comunicat); o poză care nu se
-        // descarcă e sărită, articolul nu
-        const body: BodyPhoto[] = c.group.bodyPhotos?.length
-          ? c.group.bodyPhotos
-          : await sourceBodyPhotos((generated.photos ?? []).filter((p) => p.url !== official?.url), generated.slug, subject).catch(() => []);
+        // pozele din text: ale editorului (deja în R2) PLUS cele din surse (2026-12-26: o poză
+        // a editorului nu le mai scoate pe celelalte), fără cele deja în articol; o poză care
+        // nu se descarcă e sărită, articolul nu
+        const own = c.group.bodyPhotos ?? [];
+        const used = [official?.url, image && "source" in image ? image.source : undefined];
+        const have = [c.group.photo?.url, ...own.map((p) => p.url)].filter((u) => u !== undefined);
+        const fromSources = await sourceBodyPhotos((generated.photos ?? []).filter((p) => !used.includes(p.url)), generated.slug, subject, have).catch(() => []);
+        const body: BodyPhoto[] = [...own, ...fromSources];
         if (body.length) generated.corp_html += photoFigures(body, generated.titlu);
         // (VIDEO) / (FOTO) la sfârșitul titlului: cititorul știe din listă ce găsește;
         // (FOTO) doar cu poze în text, poza de titlu nu contează
@@ -696,8 +703,15 @@ async function sameEvent(old: { title: string; lead: string | null }, group: Can
 
 // Pozele din corpul surselor: întâi mărimea reală (miniaturile „alte știri” scapă
 // uneori filtrului din fulltext.ts), apoi verificarea că arată subiectul (photo-check.ts).
-async function sourceBodyPhotos(photos: SourcePhoto[], slug: string, subject: string): Promise<BodyPhoto[]> {
-  const got = (
+async function sourceBodyPhotos(photos: SourcePhoto[], slug: string, subject: string, have: string[]): Promise<BodyPhoto[]> {
+  const prints: Buffer[] = [];
+  for (const url of have) {
+    const print = await fetch(url, { signal: AbortSignal.timeout(30_000) })
+      .then(async (r) => (r.ok ? photoPrint(new Uint8Array(await r.arrayBuffer())) : null))
+      .catch(() => null);
+    if (print) prints.push(print);
+  }
+  const loaded = (
     await Promise.all(
       photos.map(async (p) => {
         const res = await fetch(p.url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36" }, signal: AbortSignal.timeout(30_000) });
@@ -711,6 +725,14 @@ async function sourceBodyPhotos(photos: SourcePhoto[], slug: string, subject: st
       }).map((x) => x.catch(() => null)),
     )
   ).filter((p) => p !== null);
+  // fără dubluri: față de pozele editorului și între surse
+  const got: typeof loaded = [];
+  for (const p of loaded) {
+    const print = await photoPrint(p.data);
+    if (prints.some((q) => samePrint(q, print))) continue;
+    prints.push(print);
+    got.push(p);
+  }
   const check = got.filter((p) => !p.sure);
   const keep = await photosMatch(check.map((p) => p.data), subject);
   const ok = got.filter((p) => p.sure || keep[check.indexOf(p)]);

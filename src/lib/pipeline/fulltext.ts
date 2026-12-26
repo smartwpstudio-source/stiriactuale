@@ -88,7 +88,7 @@ function articleVideo(html: string): string | null {
 // după, unde stau galeriile) — în rest pagina are logo-uri, reclame, alte știri; fără
 // poza principală (og:image, a titlului), fără cele din linkuri spre alte pagini
 // („citește și”) și fără iconițe.
-const MAX_PHOTOS = 6;
+const MAX_PHOTOS = 10;
 export const MIN_WIDTH = 500;
 const TAIL = 1500;
 const JUNK = /\.(svg|gif)([?#]|$)|logo|icon|avatar|author|banner|pixel|emoji|placeholder|sprite/i;
