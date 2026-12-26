@@ -305,14 +305,14 @@ export async function generateArticle(
     schema: schemaFor(mode),
     maxBudgetUsd: 0.5,
   });
-  // pozele din corpul surselor, cu sursa sub fiecare; la postarea Telegram adăugată de
-  // editor prima poză e deja poza de titlu (add-link.ts)
+  // pozele din corpul surselor, cu sursa sub fiecare. Ale unei postări Telegram sunt chiar ale
+  // publicației: intră toate, fără verificare AI (editorul, 2026-12-26)
   const tg: string[][] = await Promise.all(
-    items.map((i) => (i.sourceUrl.startsWith("https://t.me/") ? telegramPhotos(i.sourceUrl).then((p) => p.slice(group.photo ? 1 : 0)) : [])),
+    items.map((i) => (i.sourceUrl.startsWith("https://t.me/") ? telegramPhotos(i.sourceUrl) : [])),
   );
   const photos = items
-    .flatMap((i, k) => [...(texts[k]?.photos ?? []), ...tg[k]].map((url) => ({ url, credit: `Foto: ${i.sourceName}`, sure: group.manual && tg[k].includes(url) })))
-    .slice(0, 6);
+    .flatMap((i, k) => [...(texts[k]?.photos ?? []), ...tg[k]].map((url) => ({ url, credit: `Foto: ${i.sourceName}`, sure: tg[k].includes(url) })))
+    .slice(0, 10);
   // blocul rămâne doar dacă e complet și fiecare cifră din el e în surse
   const impact = validateImpact(article.impact, `${digest} ${group.representativeTitle}`, tools.map((t) => t.id)) ?? undefined;
   if (article.impact && !impact) console.log(`Bloc de impact respins (incomplet sau cifre care nu sunt în surse): ${article.titlu}`);
