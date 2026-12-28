@@ -190,7 +190,7 @@ export async function classifyGroups(
       factualRichness: it.factual_richness,
       confidence: it.confidence,
       // drogurile: excluse oricum (decizia redacției, 2026-10-13), chiar dacă AI-ul scapă una
-      reject: it.reject || isDrugNews(groups[i]),
+      reject: it.reject || isDrugNews(groups[i]) || isHoroscope(groups[i]),
       pushWorthy: it.push_alert === true,
       sensitive: it.sensitive !== false, // lipsă = sensibil (prudență)
       sameAs: it.same_as !== undefined && it.same_as >= 0 && it.same_as < i ? it.same_as : undefined,
@@ -213,4 +213,9 @@ export function isDrugNews(group: { representativeTitle?: string; items?: { titl
     .replace(/\p{M}/gu, "")
     .toLowerCase();
   return DRUGS.test(text);
+}
+
+// Horoscopul nu se publică: pe 2026-12-28 AI-ul l-a lăsat să treacă (și l-a pus la diaspora Italia).
+export function isHoroscope(group: { representativeTitle?: string; items?: { title?: string }[] }): boolean {
+  return /horoscop|гороскоп/i.test([group.representativeTitle, ...(group.items ?? []).map((x) => x.title)].join(" "));
 }
