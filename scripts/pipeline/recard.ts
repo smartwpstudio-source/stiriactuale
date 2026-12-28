@@ -47,14 +47,14 @@ export const mentioned = (code: string, text: string) =>
   // (nu are adresă-sursă pentru „Adaugă știre după link”), cu cardul țării la Diaspora
   if (process.argv.includes("--publica")) {
     const a = JSON.parse(readFileSync(process.argv[process.argv.indexOf("--publica") + 1], "utf8")) as {
-      titlu: string; slug: string; lead: string; corp_html: string; meta_description: string; section: "diaspora" | "national"; country?: string; topics: string[];
+      titlu: string; slug: string; lead: string; corp_html: string; meta_description: string; section: "diaspora" | "national" | "regiuni"; country?: string; locality?: string; topics: string[];
     };
     const photo = a.country ? loadPlaces().find((p) => p.id === `card-diaspora-${a.country}`)?.photos[0] : undefined;
     const [r] = await db
       .insert(articles)
       .values({
         slug: a.slug, title: a.titlu, leadText: a.lead, bodyHtml: a.corp_html, metaDescription: a.meta_description.slice(0, 200),
-        section: a.section, country: a.country ?? null, topics: a.topics, status: "published", publishedAt: new Date(),
+        section: a.section, country: a.country ?? null, locality: a.locality ?? null, topics: a.topics, status: "published", publishedAt: new Date(),
         normalizedTitleHash: createHash("sha256").update(a.titlu.toLowerCase()).digest("hex"), sourceCount: 0, qualityScore: 70,
         imageUrl: photo?.url, imageCredit: photo?.credit, imageAltText: photo?.alt ?? a.titlu,
       })
