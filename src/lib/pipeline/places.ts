@@ -30,7 +30,15 @@ const readPlaces = (file: string): Place[] => {
 // + ilustrațiile-simbol desenate pe teme (public/simbol/, 2026-10-14): 3 variante
 // pe temă, rotite ca pozele locurilor; înaintea stocului și a AI-ului
 export function loadPlaces(): Place[] {
-  return [...readPlaces("locuri.json"), ...readPlaces("simbol.json")].filter(inSeason);
+  return leafSeason([...readPlaces("locuri.json"), ...readPlaces("simbol.json")].filter(inSeason));
+}
+
+// Pozele cu frunze verzi și soare de vară (content/locuri/verde.json) nu se folosesc din noiembrie
+// până în martie (editorul, 2026-12-29: titluri cu vară în plină iarnă).
+export function leafSeason(places: Place[], month = todayChisinau().getUTCMonth() + 1): Place[] {
+  if (month > 3 && month < 11) return places;
+  const green = new Set<string>(JSON.parse(readFileSync(path.join(process.cwd(), "content", "locuri", "verde.json"), "utf8")));
+  return places.map((p) => ({ ...p, photos: p.photos.filter((ph) => !green.has(ph.url.slice(ph.url.lastIndexOf("/") + 1))) })).filter((p) => p.photos.length);
 }
 
 // Pozele de anotimp doar în lunile lor (editorul, 2026-12-17: „Vremea azi: ghețuș” a primit
