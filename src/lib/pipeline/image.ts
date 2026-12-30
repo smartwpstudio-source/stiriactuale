@@ -116,7 +116,7 @@ async function pickStock<T extends { id: number; title: string }>(subject: strin
 const PEOPLE_CHECK = 5;
 // Anotimpul pozei (editorul, 2026-12-17 și 12-20: floarea-soarelui, apoi un curcubeu peste
 // câmp, la prognoza din decembrie).
-const seasonRule = () => {
+export const seasonRule = () => {
   const today = new Date().toLocaleDateString("ro-RO", { timeZone: "Europe/Chisinau", day: "numeric", month: "long" });
   return `Azi e ${today}. Pozele făcute afară: false dacă arată alt anotimp decât cel de acum în Moldova (în decembrie-februarie: iarbă sau câmpuri verzi, copaci cu frunze, flori, curcubeu, haine de vară), iar la știrile despre vreme și dacă arată altă vreme decât cea anunțată (zăpadă când nu se anunță ninsori). Excepție: știrea e despre alt anotimp sau despre o țară cu altă climă.`;
 };
