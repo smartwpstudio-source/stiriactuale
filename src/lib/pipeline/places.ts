@@ -3,7 +3,8 @@ import path from "node:path";
 import { HAIKU_MODEL, OPUS_MODEL, structured } from "./llm";
 import { and, asc, eq, ilike, isNotNull, isNull, like, notLike, or } from "drizzle-orm";
 import { getDb } from "./db/client";
-import { fitsPlace } from "./image";
+import sharp from "sharp";
+import { seasonRule } from "./image";
 import { articles } from "./db/schema";
 import { todayChisinau } from "@/lib/schedule";
 
@@ -225,14 +226,65 @@ export function pickRotated<P extends { url: string }>(photos: P[], recent: stri
   return best;
 }
 
+// Regula principală (editorul, 2026-10-13, reamintită 2026-12-30): întâi pozele-simbol deja
+// puse de editor; cardurile, locurile și AI-ul doar când nu e niciuna potrivită. Pas separat,
+// cu modelul mare (Haiku, printre sute de locuri, luase la polița medicală poza de la cutremur),
+// și până la 4 variante verificate pe imagine, nu una.
+export async function matchSymbolPhoto(subject: string, all: Place[], recent: string[]): Promise<{ url: string; credit: string; alt?: string } | null> {
+  const symbols = all.filter((p) => p.id.startsWith("simbol-"));
+  if (!symbols.length) return null;
+  try {
+    const { matches } = await structured<{ matches: number[] }>({
+      model: OPUS_MODEL,
+      system:
+        "Alegi din arhiva de poze-simbol a redacției pe cele potrivite ca poză de titlu pentru o știre: același subiect, același lucru (linii electrice, becuri, bani, spital) sau aceeași persoană despre care e știrea. Numele intrării e titlul știrii pentru care a fost pusă poza. Răspunzi cu cel mult 4 numere, cele mai potrivite primele; listă goală dacă niciuna nu se potrivește.",
+      prompt: `Știrea: ${subject}\n\nPoze-simbol:\n${symbols.map((p, i) => `${i}. ${p.name} (${p.keywords})`).join("\n")}`,
+      schema: { type: "object", properties: { matches: { type: "array", items: { type: "integer" } } }, required: ["matches"] },
+      maxBudgetUsd: 1,
+    });
+    // rotația; când toate au apărut de curând, se repetă una, dar nu lângă ea însăși
+    const found = matches.slice(0, 4).flatMap((m) => {
+      const photos = symbols[m]?.photos ?? [];
+      const photo = pickRotated(photos, [...recent]) ?? photos.find((p) => !recent.slice(0, 3).includes(p.url));
+      return photo ? [photo] : [];
+    });
+    const loaded = (
+      await Promise.all(
+        found.map(async (p) => {
+          const res = await fetch(new URL(p.url, "https://stiriactuale.info"), { signal: AbortSignal.timeout(20_000) });
+          if (!res.ok) return null;
+          const jpeg = await sharp(new Uint8Array(await res.arrayBuffer())).resize({ width: 512, withoutEnlargement: true }).jpeg({ quality: 70 }).toBuffer();
+          return { p, data: jpeg.toString("base64") };
+        }).map((x) => x.catch(() => null)),
+      )
+    ).filter((x) => x !== null);
+    if (!loaded.length) return null;
+    const { keep } = await structured<{ keep: boolean[] }>({
+      model: HAIKU_MODEL,
+      system: "Verifici poze-simbol pentru titlul unei știri. Răspunzi doar cu câmpurile cerute.",
+      prompt: `Știrea: ${subject}\n\nPentru fiecare dintre cele ${loaded.length} poze, în ordine: true dacă, pusă ca imagine simbol, se leagă firesc de subiect. false dacă arată alt subiect sau altă persoană decât cea din știre, ori e un tabel, un afiș sau o captură cu text. ${seasonRule()}`,
+      schema: { type: "object", properties: { keep: { type: "array", items: { type: "boolean" } } }, required: ["keep"] },
+      maxBudgetUsd: 0.1,
+      images: loaded.map((x) => x.data),
+    });
+    const hit = loaded.find((_, i) => keep[i] === true)?.p;
+    console.log(`Poză-simbol: „${subject.slice(0, 70)}” -> ${hit ? hit.url.split("/").pop() : `niciuna (${loaded.length} respinse)`}`);
+    if (hit) recent.unshift(hit.url);
+    return hit ? { url: hit.url, credit: hit.credit, alt: hit.alt } : null;
+  } catch (err) {
+    console.error(`Poză-simbol: alegerea a eșuat — ${err instanceof Error ? err.message.slice(0, 200) : err}`);
+    return null;
+  }
+}
+
 export async function matchPlacePhoto(
   subject: string,
   all: Place[],
   locality: string | undefined,
   recent: string[],
 ): Promise<{ url: string; credit: string; alt?: string } | null> {
-  // doar locurile reale și pozele-simbol ale editorului; cardurile și ilustrațiile le alege chooseCard
-  const places = all.filter((p) => !isCard(p) && (!p.locality || p.locality === locality));
+  // doar locurile reale; pozele editorului le alege matchSymbolPhoto, cardurile — chooseCard
+  const places = all.filter((p) => !isCard(p) && !p.id.startsWith("simbol-") && (!p.locality || p.locality === locality));
   if (!places.length) return null;
   try {
     const { match } = await structured<{ match: number }>({
@@ -242,16 +294,11 @@ export async function matchPlacePhoto(
       prompt: `Știrea: ${subject}\n\nLocuri:\n${places.map((p, i) => `${i}. ${p.name} (${p.keywords})`).join("\n")}`,
       schema: { type: "object", properties: { match: { type: "integer" } }, required: ["match"] },
       // 0,05 $ e la limită cu ~230 de locuri + sute de poze-simbol în prompt (2026-12-05)
-      maxBudgetUsd: 0.2,
+      // 0,2 $ nu mai ajungea (2026-12-30: „error_max_budget_usd” la mai multe știri)
+      maxBudgetUsd: 0.5,
     });
     const p = pickRotated(places[match]?.photos ?? [], recent);
     if (places[match]) console.log(`Loc/simbol: „${subject.slice(0, 70)}” -> ${places[match].name.slice(0, 60)}${p ? "" : " (folosită recent)"}`);
-    // tema e titlul articolului editorului, nu ce arată poza: Haiku o vede înainte s-o pună
-    // (2026-12-09: „salariul minim 7.000 de lei” cu poza muncitorilor migranți de la „Salariul minim: străinii…”)
-    if (p && places[match].id.startsWith("simbol-") && !(await fitsPlace([{ id: 0, preview: p.url }], subject)).length) {
-      console.log(`Loc/simbol respinsă (poza nu se potrivește): „${subject.slice(0, 70)}”`);
-      return null;
-    }
     return p && { url: p.url, credit: p.credit, alt: p.alt };
   } catch (err) {
     console.error(`Loc/simbol: alegerea a eșuat — ${err instanceof Error ? err.message.slice(0, 200) : err}`);

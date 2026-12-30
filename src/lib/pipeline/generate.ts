@@ -209,6 +209,28 @@ function continuationRule(c: ClassificationResult): string {
 // nu se publică. YouTube: titlul public, comparat cu știrea. Facebook n-are titlu public,
 // deci nu se poate confirma. Eroare la verificare = neconfirmat.
 export class VideoNotConfirmed extends Error {}
+
+// Pagina unei reclame dăduse textul altei știri: articolul despre exploziile de la Odesa a ieșit
+// cu sursele și video-ul unui loc de joacă (editorul, 2026-12-30). Eroare la verificare = publicat.
+export async function sameStory(source: string, written: string): Promise<boolean> {
+  try {
+    const { same } = await structured<{ same: boolean }>({
+      model: HAIKU_MODEL,
+      system: "Compari două titluri de știri. Răspunzi doar cu câmpurile cerute.",
+      prompt: `La sursă: ${source}
+
+Scris de noi: ${written}
+
+false doar dacă sunt subiecte complet diferite, fără legătură (alt eveniment, alt domeniu). Altă formulare, altă limbă sau alt unghi al aceleiași știri = true.`,
+      schema: { type: "object", properties: { same: { type: "boolean" } }, required: ["same"] },
+      maxBudgetUsd: 0.05,
+    });
+    return same;
+  } catch (err) {
+    console.error(`Verificarea subiectului: ${err instanceof Error ? err.message : err}`);
+    return true;
+  }
+}
 export async function videoFits(embed: string, subject: string): Promise<boolean> {
   const id = embed.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/)?.[1];
   if (!id) return false;
@@ -305,6 +327,11 @@ export async function generateArticle(
     schema: schemaFor(mode),
     maxBudgetUsd: 0.5,
   });
+  // linkurile editorului sunt sigur cele bune
+  if (!group.manual && !(await sameStory(`${group.representativeTitle}. ${items[0]?.summary.slice(0, 300) ?? ""}`, `${article.titlu}. ${article.lead}`))) {
+    console.log(`Respins (textul e al altei știri): „${group.representativeTitle.slice(0, 70)}” -> „${article.titlu}”`);
+    return null;
+  }
   // pozele din corpul surselor, cu sursa sub fiecare. Ale unei postări Telegram sunt chiar ale
   // publicației: intră toate, fără verificare AI (editorul, 2026-12-26)
   const tg: string[][] = await Promise.all(

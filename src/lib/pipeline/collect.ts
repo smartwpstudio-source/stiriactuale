@@ -18,7 +18,8 @@ export async function collectCandidates(extra: RawCandidate[] = []) {
   const minDate = Date.now() - MAX_ITEM_AGE_HOURS * 3600_000;
 
   const rows = fetched
-    .filter((c) => c.title && c.sourceUrl && c.publishedAt.getTime() > minDate)
+    // advertorialele nu sunt știri (2026-12-30: reclama unui loc de joacă de pe Unimedia)
+    .filter((c) => c.title && c.sourceUrl && !/advertorial/i.test(c.sourceUrl) && c.publishedAt.getTime() > minDate)
     // pubDate în viitor (fus orar greșit al feed-ului) -> acum
     .map((c) => ({
       url: c.sourceUrl,

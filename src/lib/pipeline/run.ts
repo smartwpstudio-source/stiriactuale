@@ -16,7 +16,7 @@ import sharp from "sharp";
 import { photosMatch } from "./photo-check";
 import { photoPrint, samePrint } from "./same-photo";
 import { loadOfficialItems, matchOfficialPhoto } from "./official-photos";
-import { fallbackCard, loadPlaces, loadSymbolPhotos, matchPlacePhoto, onlyLive, chooseCard, diasporaCard } from "./places";
+import { fallbackCard, loadPlaces, loadSymbolPhotos, matchPlacePhoto, matchSymbolPhoto, onlyLive, chooseCard, diasporaCard } from "./places";
 import { checkRecent, sameStory } from "./recent-duplicate";
 import { mediaTag, photoFigures, type BodyPhoto } from "./media-tag";
 import { pipelineEnabled } from "./settings";
@@ -505,7 +505,9 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
         if (official) usedOfficial.add(official.url);
         // fără poza editorului sau a unui comunicat: prima poză reală din postare e titlul,
         // nu o ilustrație AI (editorul, 2026-12-26: accidentul Sofia–Pelinia)
-        const post = editor || official ? undefined : generated.photos?.find((p) => p.sure);
+        // doar dacă chiar arată subiectul: „curent pe o singură linie” primise tabelul cu
+        // încălcările spațiului aerian din aceeași postare (editorul, 2026-12-30)
+        const post = editor || official ? undefined : await coverFromPost(generated.photos ?? [], subject);
         // cardul cu steaguri (2026-10-27): la state, politicieni și instituții, niciodată
         // stoc sau AI (un om oarecare / o clădire inventată = fals). Cu un stat străin,
         // cardul bate și ilustrațiile; doar Moldova: întâi cardurile instituțiilor (Guvernul…)
@@ -529,13 +531,20 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
           locality
             ? raionCardImage(locality, isCourt(c), places, generated.slug).catch((err) => (console.error(`Card raion: ${err instanceof Error ? err.message : err}`), null))
             : null;
-        const place = editor || official || diplomacy ? null : await matchPlacePhoto(subject, places, c.classification.locality, recentImages);
+        // pozele-simbol ale editorului înaintea cardurilor, locurilor și AI; Diaspora rămâne
+        // cu cardul țării (editorul, 2026-11-21)
+        const symbol =
+          editor || official || post || youtubeThumb(generated.video_url) || c.classification.section === "diaspora"
+            ? null
+            : await matchSymbolPhoto(subject, places, recentImages);
+        const place = editor || official || symbol || diplomacy ? null : await matchPlacePhoto(subject, places, c.classification.locality, recentImages);
         const image = editor
           ? editor
           : youtubeThumb(generated.video_url)
           ? null
           : (official && (await sourcePhoto(official, generated.slug))) ??
             (post && (await sourcePhoto(post, generated.slug))) ??
+            (symbol && { url: symbol.url, resourceId: null, credit: symbol.credit, alt: symbol.alt }) ??
             (diplomacy ? await card() : null) ??
             (place && { url: place.url, resourceId: null, credit: place.credit, alt: place.alt }) ??
             // știrile din Diaspora: cardul țării (steagurile și simbolul ei), oricare ar fi fapta
@@ -703,6 +712,16 @@ async function sameEvent(old: { title: string; lead: string | null }, group: Can
 
 // Pozele din corpul surselor: întâi mărimea reală (miniaturile „alte știri” scapă
 // uneori filtrului din fulltext.ts), apoi verificarea că arată subiectul (photo-check.ts).
+async function coverFromPost(photos: SourcePhoto[], subject: string): Promise<SourcePhoto | undefined> {
+  const sure = photos.filter((p) => p.sure).slice(0, 4);
+  const data = await Promise.all(
+    sure.map((p) => fetch(p.url, { signal: AbortSignal.timeout(30_000) }).then(async (r) => (r.ok ? new Uint8Array(await r.arrayBuffer()) : null)).catch(() => null)),
+  );
+  const got = sure.flatMap((p, i) => (data[i] ? [{ p, data: data[i] }] : []));
+  const keep = await photosMatch(got.map((x) => x.data), subject).catch(() => [] as boolean[]);
+  return got.find((_, i) => keep[i])?.p;
+}
+
 async function sourceBodyPhotos(photos: SourcePhoto[], slug: string, subject: string, have: string[]): Promise<BodyPhoto[]> {
   const prints: Buffer[] = [];
   for (const url of have) {
