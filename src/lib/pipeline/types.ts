@@ -56,6 +56,9 @@ export interface ScoredCandidate {
 export type SourcePhoto = { url: string; credit: string; sure?: boolean };
 
 export interface GeneratedArticle {
+  // satul din titlu fără raion în sursă; raion_gasit = raionul aflat din alte relatări (generate.ts)
+  sat_fara_raion?: string;
+  raion_gasit?: string;
   titlu: string;
   slug: string;
   meta_description: string;

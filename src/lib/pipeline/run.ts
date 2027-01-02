@@ -7,7 +7,7 @@ import { COURT_HOST, fetchCourtDecisions } from "./court-source";
 import { getSetting, setSetting } from "./util-plan";
 import { groupCandidates } from "./dedup";
 import { classifyGroups } from "./classify";
-import { generateArticle, VideoNotConfirmed } from "./generate";
+import { generateArticle, videoFits, VideoNotConfirmed } from "./generate";
 import { computeQualityScore } from "./scoring";
 import { findArticleImage, sourcePhoto } from "./image";
 import { fetchArticle, MIN_WIDTH } from "./fulltext";
@@ -488,6 +488,8 @@ export async function runPipeline({ editorOnly = false } = {}): Promise<Pipeline
         // comunicatul ei), poza reală a locului din arhivă, apoi stock ales
         // după subiect / generată
         const subject = `${generated.titlu}. ${generated.lead}`;
+        // raionul satului găsit în alte surse: știrea trece la Regiuni, cu raionul în titlu
+        if (generated.raion_gasit) Object.assign(c.classification, { section: "regiuni", locality: generated.raion_gasit });
         if (c.classification.section === "regiuni" && c.classification.locality) {
           const r = resolvePlace(generated.titlu, c.classification.locality, generated.raion);
           if (r.locality !== c.classification.locality) console.log(`Raion după text: ${c.classification.locality} -> ${r.locality ?? "național"}`);
@@ -656,6 +658,8 @@ ${u.group.items[0]?.sourceUrl ?? ""}`);
       const r = await autoPush(id);
       if (r) console.log(r);
     }
+    await addLateVideos().catch((err) => console.error(`Video întârziat: ${err instanceof Error ? err.message : err}`));
+
     // traducerea în rusă (ru-news.ts): articolele noi care se califică și cele
     // schimbate între timp; o eroare nu atinge publicarea în română
     summary.ruTranslated = (await translatePendingRu().catch((err) => (console.error(`Traducere RU: ${err}`), { done: 0 }))).done;
@@ -720,6 +724,26 @@ async function coverFromPost(photos: SourcePhoto[], subject: string): Promise<So
   const got = sure.flatMap((p, i) => (data[i] ? [{ p, data: data[i] }] : []));
   const keep = await photosMatch(got.map((x) => x.data), subject).catch(() => [] as boolean[]);
   return got.find((_, i) => keep[i])?.p;
+}
+
+// Sursa anunță video în adresă, dar îl pune în pagină după ce am preluat știrea (focurile de
+// armă de la Anenii Noi, editorul, 2027-01-02): o zi, la fiecare rulare, se mai caută. Articolele
+// editate sau actualizate (updatedAt) rămân cum sunt — un video scos de editor nu revine.
+async function addLateVideos(): Promise<void> {
+  const db = getDb();
+  const rows = await db
+    .select({ id: articles.id, title: articles.title, lead: articles.leadText, urls: articles.sourceUrls })
+    .from(articles)
+    .where(and(eq(articles.status, "published"), isNull(articles.videoUrl), isNull(articles.updatedAt), gte(articles.publishedAt, new Date(Date.now() - 24 * 3600_000))));
+  for (const a of rows) {
+    for (const url of a.urls.filter((u) => /video/i.test(u))) {
+      const video = (await fetchArticle(url))?.video;
+      if (!video || !(await videoFits(video, `${a.title}. ${a.lead}`))) continue;
+      await db.update(articles).set({ videoUrl: video, title: mediaTag(a.title, true, false), updatedAt: new Date(), ru: null, ruUpdatedAt: null }).where(eq(articles.id, a.id));
+      console.log(`Video adăugat ulterior: ${a.title.slice(0, 80)}`);
+      break;
+    }
+  }
 }
 
 async function sourceBodyPhotos(photos: SourcePhoto[], slug: string, subject: string, have: string[]): Promise<BodyPhoto[]> {
